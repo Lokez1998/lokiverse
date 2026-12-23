@@ -1,0 +1,24 @@
+name: Publish Articles (Dev.to & Hashnode)
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'articles/**'
+      - 'scripts/publish-articles.mjs'
+  workflow_dispatch:
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Publish Markdown articles via official APIs
+        env:
+          DEVTO_API_KEY: ${{ secrets.DEVTO_API_KEY }}
+          HASHNODE_TOKEN: ${{ secrets.HASHNODE_TOKEN }}
+          HASHNODE_PUBLICATION_ID: ${{ secrets.HASHNODE_PUBLICATION_ID }}
+        run: node scripts/publish-articles.mjs

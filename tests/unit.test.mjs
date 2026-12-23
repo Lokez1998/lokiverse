@@ -6,6 +6,7 @@ import {
   executeMockServiceNow,
   runDiagnosticWithAst
 } from '../src/utils/persistence.js';
+import { parseFrontmatter } from '../scripts/publish-articles.mjs';
 
 // 1. Daily streak calculation (calendar day boundary)
 const day1 = new Date('2026-12-20T10:00:00');
@@ -110,5 +111,12 @@ const cleanCode = await runDiagnosticWithAst(
   []
 );
 assert.equal(cleanCode.ok, true);
+
+// 5. Article frontmatter parser
+const parsedArticle = parseFrontmatter('---\ntitle: "Test Title"\npublished: true\ntags: servicenow, react\n---\n\nHello **world**');
+assert.equal(parsedArticle.meta.title, 'Test Title');
+assert.equal(parsedArticle.meta.published, true);
+assert.deepEqual(parsedArticle.meta.tags, ['servicenow', 'react']);
+assert.equal(parsedArticle.body, 'Hello **world**');
 
 console.log('ALL LOKI VERSE UNIT TESTS PASSED!');
