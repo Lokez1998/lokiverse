@@ -21,8 +21,8 @@ export function RoadmapView({ roadmap, state, onJumpLab, onJumpBug }) {
           <button
             type="button"
             onClick={() => setMode('live')}
-            className={`rounded-lg px-3 py-1.5 text-xs font-medium cursor-pointer ${
-              mode === 'live' ? 'bg-sky-500 text-zinc-950' : 'text-zinc-500 dark:text-zinc-400'
+            className={`rounded-md px-3 py-1.5 text-xs font-medium cursor-pointer ${
+              mode === 'live' ? 'bg-zinc-950 text-white dark:bg-zinc-100 dark:text-zinc-950' : 'text-zinc-500 dark:text-zinc-400'
             }`}
           >
             Live Classes + 5Y
@@ -30,8 +30,8 @@ export function RoadmapView({ roadmap, state, onJumpLab, onJumpBug }) {
           <button
             type="button"
             onClick={() => setMode('llm')}
-            className={`rounded-lg px-3 py-1.5 text-xs font-medium cursor-pointer ${
-              mode === 'llm' ? 'bg-sky-500 text-zinc-950' : 'text-zinc-500 dark:text-zinc-400'
+            className={`rounded-md px-3 py-1.5 text-xs font-medium cursor-pointer ${
+              mode === 'llm' ? 'bg-zinc-950 text-white dark:bg-zinc-100 dark:text-zinc-950' : 'text-zinc-500 dark:text-zinc-400'
             }`}
           >
             LLM M1–M27 + Add-ons

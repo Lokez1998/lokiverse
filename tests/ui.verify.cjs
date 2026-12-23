@@ -125,7 +125,9 @@ async function run() {
 
     const tabs = await evalJS(`Array.from(document.querySelectorAll('header nav button')).map(b => b.textContent)`);
 
-    // Verify ConfigMiniLab on MOD-02A + URL bar replaceState sync
+    // Open Index drawer, select MOD-02A, verify ConfigMiniLab + URL bar replaceState sync
+    await evalJS(`Array.from(document.querySelectorAll('main button')).find(b => b.textContent.includes('Index (')).click()`);
+    await new Promise((r) => setTimeout(r, 200));
     await evalJS(`Array.from(document.querySelectorAll('aside button')).find(b => b.textContent.includes('MOD-02A')).click()`);
     await new Promise((r) => setTimeout(r, 250));
     await evalJS(`Array.from(document.querySelectorAll('main button')).find(b => b.textContent.includes('2. Simulate')).click()`);

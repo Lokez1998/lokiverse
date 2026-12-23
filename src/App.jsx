@@ -283,7 +283,7 @@ export default function App() {
   }
 
   return (
-    <div className="min-h-screen bg-zinc-50 text-zinc-900 dark:bg-zinc-950 dark:text-zinc-100">
+    <div className="min-h-screen bg-white text-zinc-950 dark:bg-zinc-950 dark:text-zinc-100">
       <TopNav
         state={state}
         totalLabs={ALL_LABS.length}
@@ -311,7 +311,7 @@ export default function App() {
         onResetAll={handleResetAll}
       />
 
-      <main className="mx-auto max-w-7xl px-4 py-6">
+      <main className="mx-auto max-w-6xl px-4 py-8">
         {state.activeView === 'labs' && (
           <LabsView
             labs={ALL_LABS}
@@ -368,7 +368,7 @@ export default function App() {
         </Suspense>
       </main>
 
-      <footer className="mx-auto max-w-7xl border-t border-zinc-200/70 px-4 py-5 text-[11px] text-zinc-500 dark:border-zinc-800/70 dark:text-zinc-400">
+      <footer className="mx-auto max-w-6xl border-t border-zinc-200/70 px-4 py-6 text-[11px] text-zinc-500 dark:border-zinc-800/70 dark:text-zinc-500">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <span>&copy; 2026 Loki Verse (Lokez1998) • $0 Free ServiceNow Learning Studio</span>
           <div className="flex items-center gap-4">

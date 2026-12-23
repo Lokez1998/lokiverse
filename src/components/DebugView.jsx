@@ -1,5 +1,5 @@
 import React, { useState, useMemo } from 'react';
-import { Bug, CheckCircle2, Circle, Play, Lightbulb, Eye, RotateCcw, AlertTriangle, Share2 } from 'lucide-react';
+import { Bug, CheckCircle2, Circle, Play, Lightbulb, Eye, RotateCcw, AlertTriangle, Share2, PanelLeft, X } from 'lucide-react';
 import { RichText } from './RichText.jsx';
 import { CodeEditor } from './CodeEditor.jsx';
 import { RuntimePreviewBox } from './RuntimePreviewBox.jsx';
@@ -17,6 +17,7 @@ const RANGES = [
 const DIFFS = ['all', 'Beginner', 'Intermediate', 'Exam-Trap'];
 
 export function DebugView({ bugs, state, updateState, onToast }) {
+  const [browseOpen, setBrowseOpen] = useState(false);
   const [clueLevels, setClueLevels] = useState({});
   const [debugFeedback, setDebugFeedback] = useState({});
 
@@ -62,42 +63,53 @@ export function DebugView({ bugs, state, updateState, onToast }) {
   }
 
   return (
-    <div className="space-y-4">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="flex flex-wrap gap-1.5">
-          {DIFFS.map((d) => (
-            <button
-              key={d}
-              type="button"
-              onClick={() => updateState((p) => ({ ...p, debugDiffFilter: d }), false)}
-              className={`rounded-lg px-3 py-1.5 text-xs font-medium cursor-pointer ${
-                state.debugDiffFilter === d
-                  ? 'bg-sky-500 text-zinc-950'
-                  : 'border border-zinc-200 bg-white text-zinc-600 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-300'
-              }`}
-            >
-              {d === 'all' ? 'All Levels' : d}
-            </button>
-          ))}
-        </div>
-        <select
-          value={state.debugRangeFilter}
-          onChange={(e) => updateState((p) => ({ ...p, debugRangeFilter: e.target.value }), false)}
-          className="rounded-lg border border-zinc-200 bg-white px-3 py-1.5 text-xs font-medium text-zinc-700 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-200"
-        >
-          {RANGES.map((r) => (
-            <option key={r.id} value={r.id}>{r.label}</option>
-          ))}
-        </select>
-      </div>
-
-      <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
-        <aside className="lg:col-span-4 xl:col-span-3">
-          <div className="sticky top-20 flex max-h-[calc(100vh-8rem)] flex-col rounded-2xl border border-zinc-200 bg-white p-3 dark:border-zinc-800/80 dark:bg-zinc-900/60">
-            <div className="px-1 pb-2 text-[11px] font-medium text-zinc-400">
-              Showing {filtered.length} of {bugs.length} Bugs
+    <div className="relative">
+      {browseOpen && (
+        <div className="fixed inset-0 z-50 flex">
+          <div className="fixed inset-0 bg-black/50 backdrop-blur-xs" onClick={() => setBrowseOpen(false)} />
+          <aside className="relative z-10 flex h-full w-80 max-w-[85vw] flex-col border-r border-zinc-200 bg-white p-4 dark:border-zinc-800 dark:bg-zinc-950">
+            <div className="flex items-center justify-between pb-3 border-b border-zinc-200 dark:border-zinc-800">
+              <span className="font-mono text-xs font-semibold uppercase tracking-wider text-zinc-500">
+                Bugs ({filtered.length}/{bugs.length})
+              </span>
+              <button
+                type="button"
+                onClick={() => setBrowseOpen(false)}
+                className="rounded p-1 text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-100 cursor-pointer"
+                aria-label="Close bug list"
+              >
+                <X className="h-4 w-4" />
+              </button>
             </div>
-            <div className="flex-1 space-y-1.5 overflow-y-auto pr-1">
+
+            <div className="mt-3 flex flex-wrap gap-1">
+              {DIFFS.map((d) => (
+                <button
+                  key={d}
+                  type="button"
+                  onClick={() => updateState((p) => ({ ...p, debugDiffFilter: d }), false)}
+                  className={`rounded px-2 py-1 text-[11px] font-medium cursor-pointer ${
+                    state.debugDiffFilter === d
+                      ? 'bg-zinc-950 text-white dark:bg-zinc-100 dark:text-zinc-950'
+                      : 'border border-zinc-200 text-zinc-500 dark:border-zinc-800 dark:text-zinc-400'
+                  }`}
+                >
+                  {d === 'all' ? 'All' : d}
+                </button>
+              ))}
+            </div>
+
+            <select
+              value={state.debugRangeFilter}
+              onChange={(e) => updateState((p) => ({ ...p, debugRangeFilter: e.target.value }), false)}
+              className="mt-2 rounded-md border border-zinc-200 bg-white px-2.5 py-1.5 text-xs text-zinc-800 dark:border-zinc-800 dark:bg-zinc-950 dark:text-zinc-200"
+            >
+              {RANGES.map((r) => (
+                <option key={r.id} value={r.id}>{r.label}</option>
+              ))}
+            </select>
+
+            <div className="mt-3 flex-1 space-y-0.5 overflow-y-auto pr-1 divide-y divide-zinc-100 dark:divide-zinc-900">
               {filtered.map((b) => {
                 const solved = Boolean(state.completedBugs[b.id]);
                 const active = b.id === activeBug.id;
@@ -105,188 +117,194 @@ export function DebugView({ bugs, state, updateState, onToast }) {
                   <button
                     key={b.id}
                     type="button"
-                    onClick={() => updateState((p) => ({ ...p, activeDebugId: b.id }), false)}
-                    className={`w-full rounded-xl border p-2.5 text-left transition-all cursor-pointer ${
+                    onClick={() => {
+                      updateState((p) => ({ ...p, activeDebugId: b.id }), false);
+                      setBrowseOpen(false);
+                    }}
+                    className={`w-full rounded-md px-2.5 py-2.5 text-left transition-colors cursor-pointer ${
                       active
-                        ? 'border-rose-500/60 bg-rose-500/10'
-                        : 'border-transparent hover:bg-zinc-100 dark:hover:bg-zinc-800/60'
+                        ? 'bg-zinc-950 text-white dark:bg-zinc-100 dark:text-zinc-950'
+                        : 'hover:bg-zinc-100 dark:hover:bg-zinc-900/70'
                     }`}
                   >
-                    <div className="flex items-center justify-between text-[11px]">
-                      <span className="font-mono font-semibold text-rose-500">{b.id} • {b.difficulty}</span>
+                    <div className="flex items-center justify-between text-[10px] font-mono">
+                      <span className={active ? 'opacity-80' : 'text-zinc-500'}>{b.id} · {b.difficulty}</span>
                       {solved ? (
-                        <CheckCircle2 className="h-3.5 w-3.5 text-emerald-400" />
+                        <CheckCircle2 className="h-3.5 w-3.5 text-emerald-500" />
                       ) : (
-                        <Circle className="h-3.5 w-3.5 text-zinc-400/50" />
+                        <Circle className="h-3 w-3 opacity-30" />
                       )}
                     </div>
-                    <div className="mt-1 line-clamp-2 text-xs font-medium text-zinc-800 dark:text-zinc-200">
-                      {b.title}
-                    </div>
-                    <div className="mt-0.5 text-[11px] text-zinc-500 dark:text-zinc-400">{b.moduleRef}</div>
+                    <div className="mt-1 line-clamp-2 text-xs font-medium">{b.title}</div>
                   </button>
                 );
               })}
             </div>
-          </div>
-        </aside>
+          </aside>
+        </div>
+      )}
 
-        <section className="lg:col-span-8 xl:col-span-9">
-          <div className="rounded-2xl border border-zinc-200 bg-white p-6 dark:border-zinc-800/80 dark:bg-zinc-900/60 space-y-4">
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <div className="flex flex-wrap items-center gap-2 text-xs font-medium">
-                <span className="rounded-md bg-rose-500/15 px-2.5 py-0.5 text-rose-500">
-                  {activeBug.id} • {activeBug.difficulty}
-                </span>
-                <span className="rounded-md bg-zinc-100 px-2.5 py-0.5 text-zinc-600 dark:bg-zinc-800 dark:text-zinc-300">
-                  {activeBug.moduleRef}
-                </span>
-                {isDone && (
-                  <span className="rounded-md bg-emerald-500/15 px-2.5 py-0.5 text-emerald-500">
-                    Squashed (+150 XP)
-                  </span>
-                )}
-              </div>
-              <button
-                type="button"
-                onClick={() => {
-                  const shareUrl = `${window.location.origin}/?bug=${encodeURIComponent(activeBug.id)}`;
-                  navigator.clipboard?.writeText(shareUrl);
-                  onToast(`Copied link to ${activeBug.id}`);
-                }}
-                className="flex items-center gap-1 rounded-lg border border-zinc-200 px-2.5 py-1 text-xs font-medium text-zinc-600 hover:border-rose-400 dark:border-zinc-700 dark:text-zinc-300 cursor-pointer"
-                title="Copy direct share link to this bug"
-              >
-                <Share2 className="h-3.5 w-3.5 text-rose-400" />
-                <span>Share</span>
-              </button>
-            </div>
-
-            <h1 className="flex items-center gap-2 text-lg font-bold text-zinc-900 dark:text-zinc-50">
-              <Bug className="h-5 w-5 text-rose-400 shrink-0" />
-              {activeBug.title}
-            </h1>
-
-            <div className="rounded-xl bg-zinc-50 p-4 text-xs leading-relaxed text-zinc-700 dark:bg-zinc-950/70 dark:text-zinc-300 space-y-1">
-              <div><strong className="text-rose-500">Ticket: </strong><RichText text={activeBug.ticket} /></div>
-              <div className="text-zinc-500 dark:text-zinc-400"><strong>Root Symptom: </strong><RichText text={activeBug.symptom} /></div>
-            </div>
-
-            <CodeEditor
-              value={codeVal}
-              onChange={(val) =>
-                updateState((p) => ({
-                  ...p,
-                  debugCodeDrafts: { ...p.debugCodeDrafts, [activeBug.id]: val }
-                }), false)
-              }
-              rows={11}
-              accent="rose"
-              ariaLabel="Debug Ticket JavaScript Editor"
-            />
-
-            <div className="flex flex-wrap items-center gap-2">
-              <button
-                type="button"
-                onClick={handleTestFix}
-                className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-500 px-3.5 py-2 text-xs font-semibold text-zinc-950 hover:bg-emerald-400 cursor-pointer"
-              >
-                <Play className="h-3.5 w-3.5" /> Verify Fix (+150 XP)
-              </button>
-              <button
-                type="button"
-                onClick={() =>
-                  setClueLevels((p) => ({
-                    ...p,
-                    [activeBug.id]: Math.min((p[activeBug.id] || 0) + 1, activeBug.clues.length)
-                  }))
-                }
-                className="inline-flex items-center gap-1.5 rounded-lg border border-amber-500/40 bg-amber-500/10 px-3 py-2 text-xs font-medium text-amber-500 cursor-pointer"
-              >
-                <Lightbulb className="h-3.5 w-3.5" /> Clue ({clueLvl}/{activeBug.clues.length})
-              </button>
-              <button
-                type="button"
-                onClick={() =>
-                  updateState((p) => ({
-                    ...p,
-                    debugCodeDrafts: { ...p.debugCodeDrafts, [activeBug.id]: activeBug.fixedCode }
-                  }), false)
-                }
-                className="inline-flex items-center gap-1.5 rounded-lg border border-zinc-200 px-3 py-2 text-xs font-medium text-zinc-600 dark:border-zinc-700 dark:text-zinc-300 cursor-pointer"
-              >
-                <Eye className="h-3.5 w-3.5" /> Load Fixed
-              </button>
-              <button
-                type="button"
-                onClick={() => {
-                  updateState((p) => {
-                    const cp = { ...p.debugCodeDrafts };
-                    delete cp[activeBug.id];
-                    return { ...p, debugCodeDrafts: cp };
-                  }, false);
-                  setDebugFeedback((p) => ({ ...p, [activeBug.id]: null }));
-                }}
-                className="inline-flex items-center gap-1.5 rounded-lg px-3 py-2 text-xs text-zinc-500 hover:text-zinc-800 dark:hover:text-zinc-200 cursor-pointer"
-              >
-                <RotateCcw className="h-3.5 w-3.5" /> Reset Broken
-              </button>
-            </div>
-
-            {clueLvl > 0 && (
-              <div className="rounded-xl border border-amber-500/40 bg-amber-500/10 p-3.5 text-xs text-amber-700 dark:text-amber-200 space-y-1">
-                {activeBug.clues.slice(0, clueLvl).map((c, idx) => (
-                  <div key={idx}><strong>Clue {idx + 1}:</strong> <RichText text={c} /></div>
-                ))}
-              </div>
+      <section className="mx-auto max-w-4xl space-y-6">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div className="flex flex-wrap items-center gap-2 font-mono text-[11px] uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
+            <span>{activeBug.id}</span>
+            <span>/</span>
+            <span>{activeBug.difficulty}</span>
+            <span>/</span>
+            <span>{activeBug.moduleRef}</span>
+            {isDone && (
+              <span className="ml-1 font-semibold text-emerald-500">· Squashed (+150 XP)</span>
             )}
+          </div>
 
-            {fb && (
-              <div
-                className={`rounded-xl border p-3.5 text-xs space-y-1 ${
-                  fb.ok
-                    ? 'border-emerald-500/50 bg-emerald-500/10 text-emerald-700 dark:text-emerald-200'
-                    : 'border-rose-500/50 bg-rose-500/10 text-rose-700 dark:text-rose-200'
-                }`}
-              >
-                {fb.ok ? (
-                  <div className="space-y-2.5">
-                    <div className="flex items-center gap-1.5 font-semibold">
-                      <CheckCircle2 className="h-4 w-4" /> Fix verified! Clean ServiceNow pattern detected.
-                    </div>
-                    <RuntimePreviewBox code={codeVal} />
+          <div className="flex items-center gap-1.5">
+            <button
+              type="button"
+              onClick={() => setBrowseOpen(true)}
+              className="flex items-center gap-1.5 rounded-md border border-zinc-200 px-2.5 py-1.5 text-xs font-medium text-zinc-700 hover:border-zinc-400 dark:border-zinc-800 dark:text-zinc-300 dark:hover:border-zinc-600 cursor-pointer"
+            >
+              <PanelLeft className="h-3.5 w-3.5" />
+              <span>Bugs ({bugs.length})</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                const shareUrl = `${window.location.origin}/?bug=${encodeURIComponent(activeBug.id)}`;
+                navigator.clipboard?.writeText(shareUrl);
+                onToast(`Copied link to ${activeBug.id}`);
+              }}
+              className="flex items-center gap-1 rounded-md border border-zinc-200 px-2.5 py-1.5 text-xs text-zinc-600 hover:border-zinc-400 dark:border-zinc-800 dark:text-zinc-300 dark:hover:border-zinc-600 cursor-pointer"
+              title="Copy direct share link to this bug"
+            >
+              <Share2 className="h-3.5 w-3.5" />
+              <span>Share</span>
+            </button>
+          </div>
+        </div>
+
+        <h1 className="flex items-start gap-2.5 text-2xl font-bold tracking-tight text-zinc-950 dark:text-zinc-50">
+          <Bug className="mt-1 h-5 w-5 text-zinc-400 shrink-0" />
+          <span>{activeBug.title}</span>
+        </h1>
+
+        <div className="border-l-2 border-zinc-400 pl-4 text-xs leading-relaxed text-zinc-700 dark:border-zinc-700 dark:text-zinc-300 space-y-1">
+          <div><strong className="text-zinc-950 dark:text-zinc-100">Ticket: </strong><RichText text={activeBug.ticket} /></div>
+          <div className="text-zinc-500 dark:text-zinc-400"><strong>Root Symptom: </strong><RichText text={activeBug.symptom} /></div>
+        </div>
+
+        <CodeEditor
+          value={codeVal}
+          onChange={(val) =>
+            updateState((p) => ({
+              ...p,
+              debugCodeDrafts: { ...p.debugCodeDrafts, [activeBug.id]: val }
+            }), false)
+          }
+          rows={11}
+          accent="rose"
+          ariaLabel="Debug Ticket JavaScript Editor"
+        />
+
+        <div className="flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            onClick={handleTestFix}
+            className="inline-flex items-center gap-1.5 rounded-md bg-zinc-950 px-3.5 py-2 text-xs font-semibold text-white hover:bg-zinc-800 dark:bg-zinc-100 dark:text-zinc-950 dark:hover:bg-zinc-200 cursor-pointer"
+          >
+            <Play className="h-3.5 w-3.5" /> Verify Fix (+150 XP)
+          </button>
+          <button
+            type="button"
+            onClick={() =>
+              setClueLevels((p) => ({
+                ...p,
+                [activeBug.id]: Math.min((p[activeBug.id] || 0) + 1, activeBug.clues.length)
+              }))
+            }
+            className="inline-flex items-center gap-1.5 rounded-md border border-zinc-200 px-3 py-2 text-xs font-medium text-zinc-600 hover:border-zinc-400 dark:border-zinc-800 dark:text-zinc-300 cursor-pointer"
+          >
+            <Lightbulb className="h-3.5 w-3.5" /> Clue ({clueLvl}/{activeBug.clues.length})
+          </button>
+          <button
+            type="button"
+            onClick={() =>
+              updateState((p) => ({
+                ...p,
+                debugCodeDrafts: { ...p.debugCodeDrafts, [activeBug.id]: activeBug.fixedCode }
+              }), false)
+            }
+            className="inline-flex items-center gap-1.5 rounded-md border border-zinc-200 px-3 py-2 text-xs font-medium text-zinc-600 hover:border-zinc-400 dark:border-zinc-800 dark:text-zinc-300 cursor-pointer"
+          >
+            <Eye className="h-3.5 w-3.5" /> Load Fixed
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              updateState((p) => {
+                const cp = { ...p.debugCodeDrafts };
+                delete cp[activeBug.id];
+                return { ...p, debugCodeDrafts: cp };
+              }, false);
+              setDebugFeedback((p) => ({ ...p, [activeBug.id]: null }));
+            }}
+            className="inline-flex items-center gap-1.5 rounded-md px-2.5 py-2 text-xs text-zinc-400 hover:text-zinc-800 dark:hover:text-zinc-200 cursor-pointer"
+          >
+            <RotateCcw className="h-3.5 w-3.5" /> Reset Broken
+          </button>
+        </div>
+
+        {clueLvl > 0 && (
+          <div className="border-l-2 border-zinc-500 pl-4 text-xs text-zinc-600 dark:text-zinc-300 space-y-1">
+            {activeBug.clues.slice(0, clueLvl).map((c, idx) => (
+              <div key={idx}><strong>Clue {idx + 1}:</strong> <RichText text={c} /></div>
+            ))}
+          </div>
+        )}
+
+        {fb && (
+          <div
+            className={`rounded-lg border p-3.5 text-xs space-y-2 ${
+              fb.ok
+                ? 'border-emerald-500/40 bg-emerald-500/5 text-emerald-700 dark:text-emerald-200'
+                : 'border-rose-500/40 bg-rose-500/5 text-rose-700 dark:text-rose-200'
+            }`}
+          >
+            {fb.ok ? (
+              <div className="space-y-2.5">
+                <div className="flex items-center gap-1.5 font-semibold">
+                  <CheckCircle2 className="h-4 w-4 text-emerald-500" /> Fix verified! Clean ServiceNow pattern detected.
+                </div>
+                <RuntimePreviewBox code={codeVal} />
+              </div>
+            ) : (
+              <>
+                {fb.syntaxError && (
+                  <div className="rounded bg-rose-500/15 p-2 font-mono text-[11px] font-semibold">
+                    {fb.syntaxError}
                   </div>
-                ) : (
-                  <>
-                    {fb.syntaxError && (
-                      <div className="rounded-lg bg-rose-500/15 p-2 font-mono text-[11px] font-semibold">
-                        {fb.syntaxError}
-                      </div>
-                    )}
-                    {fb.traps.map((t, i) => (
-                      <div key={i} className="flex items-center gap-1"><AlertTriangle className="h-3.5 w-3.5" /><RichText text={t} /></div>
-                    ))}
-                    {fb.missing.map((m, i) => (
-                      <div key={i}>• <RichText text={m} /></div>
-                    ))}
-                  </>
                 )}
-              </div>
+                {fb.traps.map((t, i) => (
+                  <div key={i} className="flex items-center gap-1"><AlertTriangle className="h-3.5 w-3.5" /><RichText text={t} /></div>
+                ))}
+                {fb.missing.map((m, i) => (
+                  <div key={i}>• <RichText text={m} /></div>
+                ))}
+              </>
             )}
-
-            <div className="grid grid-cols-1 gap-3 md:grid-cols-2 pt-2">
-              <div className="rounded-xl border-t-2 border-rose-400 bg-zinc-50 p-3.5 dark:bg-zinc-950/60">
-                <div className="text-[11px] font-bold uppercase tracking-wider text-rose-500">Before Trace</div>
-                <p className="mt-1 text-xs text-zinc-600 dark:text-zinc-300"><RichText text={activeBug.beforeTrace} /></p>
-              </div>
-              <div className="rounded-xl border-t-2 border-emerald-400 bg-zinc-50 p-3.5 dark:bg-zinc-950/60">
-                <div className="text-[11px] font-bold uppercase tracking-wider text-emerald-500">After Fix Trace</div>
-                <p className="mt-1 text-xs text-zinc-600 dark:text-zinc-300"><RichText text={activeBug.afterTrace} /></p>
-              </div>
-            </div>
           </div>
-        </section>
-      </div>
+        )}
+
+        <div className="grid grid-cols-1 divide-y divide-zinc-200 rounded-xl border border-zinc-200 md:grid-cols-2 md:divide-x md:divide-y-0 dark:divide-zinc-800 dark:border-zinc-800">
+          <div className="p-4 space-y-1">
+            <div className="font-mono text-[10px] font-semibold uppercase tracking-wider text-rose-500">Before Trace</div>
+            <p className="text-xs text-zinc-600 dark:text-zinc-300"><RichText text={activeBug.beforeTrace} /></p>
+          </div>
+          <div className="p-4 space-y-1">
+            <div className="font-mono text-[10px] font-semibold uppercase tracking-wider text-emerald-500">After Fix Trace</div>
+            <p className="text-xs text-zinc-600 dark:text-zinc-300"><RichText text={activeBug.afterTrace} /></p>
+          </div>
+        </div>
+      </section>
     </div>
   );
 }

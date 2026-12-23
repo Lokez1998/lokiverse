@@ -56,24 +56,24 @@ export function CheatsheetView({ cheatsheet, quiz, drills = [], state, updateSta
   return (
     <div className="space-y-5">
       {/* Sub-Tabs for ADHD Focus */}
-      <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-zinc-200 bg-white p-3 dark:border-zinc-800/80 dark:bg-zinc-900/60">
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-zinc-200 pb-3 dark:border-zinc-800">
         <div className="flex flex-wrap gap-1.5">
           {SUB_TABS.map((t) => (
             <button
               key={t.id}
               type="button"
               onClick={() => updateState((p) => ({ ...p, cheatSubTab: t.id }), false)}
-              className={`rounded-lg px-3 py-1.5 text-xs font-medium transition-colors cursor-pointer ${
+              className={`rounded-md px-3 py-1.5 text-xs font-medium transition-colors cursor-pointer ${
                 subTab === t.id
-                  ? 'bg-sky-500 text-zinc-950'
-                  : 'text-zinc-600 hover:bg-zinc-100 dark:text-zinc-300 dark:hover:bg-zinc-800'
+                  ? 'bg-zinc-950 text-white dark:bg-zinc-100 dark:text-zinc-950'
+                  : 'text-zinc-500 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-100'
               }`}
             >
               {t.label}
             </button>
           ))}
         </div>
-        <span className="text-[11px] text-zinc-400">Focused view • 1 section at a time</span>
+        <span className="font-mono text-[11px] text-zinc-400">1 section at a time</span>
       </div>
 
       {subTab === 'tables' && (
