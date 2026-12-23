@@ -1,4 +1,5 @@
-import React, { useState, useMemo, startTransition } from 'react';
+import React, { useState, useMemo, useEffect, useRef, startTransition } from 'react';
+import { createPortal } from 'react-dom';
 import {
   Search, CheckCircle2, Circle, Sparkles, ChevronLeft, ChevronRight,
   Play, Lightbulb, Copy, RotateCcw, Eye, EyeOff, Layers, Focus,
@@ -29,8 +30,28 @@ const STEPS = [
   { id: 3, label: 'Interview & PDI', icon: Briefcase }
 ];
 
+function shortClassLabel(lab) {
+  const raw = String(lab.liveClass || '');
+  if (raw.includes('Sync Ready')) return 'D55+ Enterprise';
+  if (raw.includes('Flow Designer Guide')) return 'D56+ Flow';
+  if (raw.includes('Year 3-5+')) return `5Y · ${raw.replace('Year 3-5+ ', '')}`;
+  return raw.replace(/\s*\([^)]*\)\s*/g, '').trim() || `Phase ${lab.phase}`;
+}
+
+function timelineSortKey(lab) {
+  const m = String(lab.liveClass || '').match(/D(\d+)/i);
+  if (m) return Number(m[1]);
+  if (String(lab.liveClass || '').includes('Flow Designer Guide')) return 56.5;
+  if (String(lab.id || '').startsWith('MOD-16C')) return 19.5;
+  return 100 + (lab.phase || 0) * 10;
+}
+
 export function LabsView({ labs, state, updateState, onToast }) {
   const [browseOpen, setBrowseOpen] = useState(false);
+  const [typeFilter, setTypeFilter] = useState('all'); // 'all' | 'config' | 'code'
+  const [sortOrder, setSortOrder] = useState('phase'); // 'phase' | 'timeline'
+  const searchInputRef = useRef(null);
+  const activeCardRef = useRef(null);
   const [selectedConfigIdx, setSelectedConfigIdx] = useState({});
   const [configFeedback, setConfigFeedback] = useState({});
   const [codeFeedback, setCodeFeedback] = useState({});
@@ -40,20 +61,44 @@ export function LabsView({ labs, state, updateState, onToast }) {
   const [showPrimaryAns, setShowPrimaryAns] = useState({});
   const [showCurveAns, setShowCurveAns] = useState({});
 
+  useEffect(() => {
+    if (!browseOpen) return undefined;
+    const onKey = (e) => {
+      if (e.key === 'Escape') setBrowseOpen(false);
+    };
+    window.addEventListener('keydown', onKey);
+    const t = setTimeout(() => {
+      searchInputRef.current?.focus();
+      activeCardRef.current?.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+    }, 30);
+    return () => {
+      window.removeEventListener('keydown', onKey);
+      clearTimeout(t);
+    };
+  }, [browseOpen]);
+
   const filteredLabs = useMemo(() => {
     const q = (state.labSearch || '').trim().toLowerCase();
-    return labs.filter((lab) => {
+    const list = labs.filter((lab) => {
       if (state.activePhase !== 'all' && String(lab.phase) !== String(state.activePhase)) return false;
+      if (typeFilter !== 'all' && lab.type !== typeFilter) return false;
       if (state.incompleteOnly && state.completedLabs[lab.id]) return false;
       if (q) {
-        const hay = [lab.id, lab.title, lab.moduleRef, lab.liveClass, lab.phaseLabel, lab.rule8020]
+        const hay = [
+          lab.id, lab.title, lab.moduleRef, lab.liveClass, lab.phaseLabel,
+          lab.rule8020, ...(lab.pdiSteps || []), ...(lab.interview?.keywords || [])
+        ]
           .join(' ')
           .toLowerCase();
         if (!hay.includes(q)) return false;
       }
       return true;
     });
-  }, [labs, state.activePhase, state.incompleteOnly, state.labSearch, state.completedLabs]);
+    if (sortOrder === 'timeline') {
+      return [...list].sort((a, b) => timelineSortKey(a) - timelineSortKey(b));
+    }
+    return list;
+  }, [labs, state.activePhase, state.incompleteOnly, state.labSearch, state.completedLabs, typeFilter, sortOrder]);
 
   const activeLab = useMemo(
     () => labs.find((l) => l.id === state.activeLabId) || labs[0],
@@ -214,75 +259,150 @@ export function LabsView({ labs, state, updateState, onToast }) {
   const pdiDoneCount = pdiArr.filter(Boolean).length;
   const showStep = (idx) => !focusMode || activeStep === idx;
 
+  const doneLabsCount = labs.filter((l) => Boolean(state.completedLabs[l.id])).length;
+  const donePct = labs.length ? Math.round((doneLabsCount / labs.length) * 100) : 0;
+
+  function resetIndexFilters() {
+    setTypeFilter('all');
+    updateState((prev) => ({ ...prev, labSearch: '', activePhase: 'all', incompleteOnly: false }), false);
+  }
+
   return (
     <div className="relative">
-      {/* Mobbin-Style Full-Width 3-Column Lab Catalog Overlay */}
-      {browseOpen && (
+      {/* Full-Viewport Portal 3-Column Lab Catalog Overlay */}
+      {browseOpen && typeof document !== 'undefined' && createPortal(
         <div className="fixed inset-0 z-50 flex items-start justify-center p-4 sm:pt-10">
-          <div className="fixed inset-0 bg-black/60 backdrop-blur-sm" onClick={() => setBrowseOpen(false)} />
-          <aside className="relative z-10 flex max-h-[85vh] w-full max-w-5xl flex-col rounded-2xl border border-zinc-200 bg-white p-5 shadow-2xl dark:border-zinc-800 dark:bg-zinc-950">
-            <div className="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-zinc-200/80 dark:border-zinc-800/80">
-              <div className="flex items-center gap-3 flex-1 min-w-[220px]">
-                <div className="relative flex-1 max-w-md">
-                  <Search className="pointer-events-none absolute left-3.5 top-2.5 h-3.5 w-3.5 text-zinc-400" />
-                  <input
-                    type="search"
-                    value={state.labSearch || ''}
-                    onChange={(e) => updateState((prev) => ({ ...prev, labSearch: e.target.value }), false)}
-                    placeholder="Search 51 labs by topic, D-class, API..."
-                    className="w-full rounded-full bg-zinc-100 py-2 pl-9 pr-4 text-xs text-zinc-900 placeholder:text-zinc-400 focus:outline-none focus:ring-1 focus:ring-zinc-400 dark:bg-zinc-900 dark:text-zinc-100"
-                  />
-                </div>
-                <label className="flex shrink-0 items-center gap-1.5 rounded-full bg-zinc-100 px-3 py-1.5 text-[11px] font-medium text-zinc-600 dark:bg-zinc-900 dark:text-zinc-300 cursor-pointer">
-                  <input
-                    type="checkbox"
-                    checked={Boolean(state.incompleteOnly)}
-                    onChange={(e) => updateState((prev) => ({ ...prev, incompleteOnly: e.target.checked }))}
-                    className="accent-zinc-900 dark:accent-zinc-100"
-                  />
-                  Todo only
-                </label>
-              </div>
-              <div className="flex items-center gap-3">
-                <span className="font-mono text-[11px] text-zinc-400">
-                  {filteredLabs.length} / {labs.length} Labs
-                </span>
-                <button
-                  type="button"
-                  onClick={() => setBrowseOpen(false)}
-                  className="rounded-full bg-zinc-100 p-1.5 text-zinc-500 hover:bg-zinc-200 hover:text-zinc-950 dark:bg-zinc-900 dark:hover:bg-zinc-800 dark:hover:text-zinc-100 cursor-pointer"
-                  aria-label="Close index"
-                >
-                  <X className="h-4 w-4" />
-                </button>
-              </div>
-            </div>
+          <div className="fixed inset-0 bg-black/65 backdrop-blur-sm" onClick={() => setBrowseOpen(false)} />
+          <aside className="relative z-10 flex max-h-[85vh] w-full max-w-5xl flex-col overflow-hidden rounded-2xl border border-zinc-200 bg-white shadow-2xl dark:border-zinc-800 dark:bg-zinc-950">
+            <div className="p-5 pb-3 border-b border-zinc-200/80 dark:border-zinc-800/80 space-y-3">
+              <div className="flex flex-wrap items-center justify-between gap-2.5">
+                <div className="flex flex-wrap items-center gap-2 flex-1 min-w-[240px]">
+                  <div className="relative flex-1 min-w-[200px] max-w-sm">
+                    <Search className="pointer-events-none absolute left-3.5 top-2.5 h-3.5 w-3.5 text-zinc-400" />
+                    <input
+                      ref={searchInputRef}
+                      type="text"
+                      value={state.labSearch || ''}
+                      onChange={(e) => updateState((prev) => ({ ...prev, labSearch: e.target.value }), false)}
+                      placeholder="Search 51 labs by topic, D-class, API..."
+                      className="w-full rounded-full border border-zinc-200 bg-zinc-50 py-1.5 pl-9 pr-8 text-xs text-zinc-900 placeholder:text-zinc-400 focus:border-sky-500 focus:outline-none dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-100"
+                    />
+                    {state.labSearch && (
+                      <button
+                        type="button"
+                        onClick={() => updateState((prev) => ({ ...prev, labSearch: '' }), false)}
+                        className="absolute right-2.5 top-2 rounded-full p-0.5 text-zinc-400 hover:bg-zinc-200 hover:text-zinc-800 dark:hover:bg-zinc-800 dark:hover:text-zinc-200 cursor-pointer"
+                        aria-label="Clear search"
+                      >
+                        <X className="h-3 w-3" />
+                      </button>
+                    )}
+                  </div>
 
-            {/* Horizontal Mobbin Filter Pills */}
-            <div className="mt-3 flex items-center gap-1.5 overflow-x-auto pb-2">
-              {PHASES.map((ph) => {
-                const activePh = String(state.activePhase) === String(ph.id);
-                return (
                   <button
-                    key={ph.id}
                     type="button"
-                    onClick={() => updateState((prev) => ({ ...prev, activePhase: ph.id }))}
-                    className={`shrink-0 rounded-full px-3 py-1 text-[11px] font-medium transition-colors cursor-pointer ${
-                      activePh
-                        ? 'bg-sky-500 text-zinc-950 font-semibold'
-                        : 'bg-zinc-100 text-zinc-600 hover:bg-zinc-200/80 dark:bg-zinc-900 dark:text-zinc-400 dark:hover:bg-zinc-800'
+                    onClick={() => updateState((prev) => ({ ...prev, incompleteOnly: !prev.incompleteOnly }))}
+                    className={`inline-flex shrink-0 items-center gap-1.5 rounded-full border px-3 py-1.5 text-[11px] font-medium transition-colors cursor-pointer ${
+                      state.incompleteOnly
+                        ? 'border-sky-500/60 bg-sky-500/15 text-sky-600 dark:text-sky-300'
+                        : 'border-zinc-200 bg-zinc-50 text-zinc-600 hover:bg-zinc-100 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-300 dark:hover:bg-zinc-800'
                     }`}
                   >
-                    {ph.label}
+                    <span className={`flex h-3.5 w-3.5 items-center justify-center rounded border ${
+                      state.incompleteOnly
+                        ? 'border-sky-500 bg-sky-500 text-zinc-950'
+                        : 'border-zinc-400 dark:border-zinc-600'
+                    }`}>
+                      {state.incompleteOnly && <Check className="h-2.5 w-2.5 stroke-[3]" />}
+                    </span>
+                    Todo only
                   </button>
-                );
-              })}
+
+                  <div className="inline-flex shrink-0 items-center rounded-full border border-zinc-200 bg-zinc-50 p-0.5 dark:border-zinc-800 dark:bg-zinc-900">
+                    {[
+                      { id: 'all', label: 'All' },
+                      { id: 'config', label: 'No-Code' },
+                      { id: 'code', label: 'Code' }
+                    ].map((tf) => (
+                      <button
+                        key={tf.id}
+                        type="button"
+                        onClick={() => setTypeFilter(tf.id)}
+                        className={`rounded-full px-2.5 py-1 text-[11px] font-medium transition-colors cursor-pointer ${
+                          typeFilter === tf.id
+                            ? 'bg-sky-500 text-zinc-950 font-semibold'
+                            : 'text-zinc-500 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-100'
+                        }`}
+                      >
+                        {tf.label}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+
+                <div className="flex items-center gap-2 shrink-0">
+                  <button
+                    type="button"
+                    onClick={() => setSortOrder((s) => (s === 'phase' ? 'timeline' : 'phase'))}
+                    className="rounded-full border border-zinc-200 bg-zinc-50 px-2.5 py-1 text-[11px] font-medium text-zinc-600 hover:border-zinc-400 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-300 cursor-pointer"
+                    title="Toggle between Phase Grouping and Chronological D1-D56 Timeline"
+                  >
+                    Order: {sortOrder === 'phase' ? 'Phase (P1→P7)' : 'Class (D1→D56)'}
+                  </button>
+                  <span className="font-mono text-[11px] text-zinc-500 dark:text-zinc-400">
+                    {filteredLabs.length} / {labs.length}
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => setBrowseOpen(false)}
+                    className="rounded-full bg-zinc-100 p-1.5 text-zinc-500 hover:bg-zinc-200 hover:text-zinc-950 dark:bg-zinc-900 dark:hover:bg-zinc-800 dark:hover:text-zinc-100 cursor-pointer"
+                    aria-label="Close index"
+                  >
+                    <X className="h-4 w-4" />
+                  </button>
+                </div>
+              </div>
+
+              {/* Wrapping Phase Pills (zero scrollbar clipping) */}
+              <div className="flex flex-wrap items-center gap-1.5">
+                {PHASES.map((ph) => {
+                  const activePh = String(state.activePhase) === String(ph.id);
+                  const phLabs = ph.id === 'all' ? labs : labs.filter((l) => String(l.phase) === ph.id);
+                  const phDone = phLabs.filter((l) => Boolean(state.completedLabs[l.id])).length;
+                  return (
+                    <button
+                      key={ph.id}
+                      type="button"
+                      onClick={() => updateState((prev) => ({ ...prev, activePhase: ph.id }))}
+                      className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-[11px] font-medium transition-colors cursor-pointer ${
+                        activePh
+                          ? 'bg-sky-500 text-zinc-950 font-semibold'
+                          : 'bg-zinc-100 text-zinc-600 hover:bg-zinc-200/80 dark:bg-zinc-900 dark:text-zinc-400 dark:hover:bg-zinc-800'
+                      }`}
+                    >
+                      <span>{ph.label}</span>
+                      <span className={`font-mono text-[10px] ${activePh ? 'text-zinc-900/80' : 'text-zinc-400 dark:text-zinc-500'}`}>
+                        {phDone > 0 ? `${phDone}/${phLabs.length}` : phLabs.length}
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
             </div>
 
-            {/* 3-Column Ghost Card Grid */}
-            <div className="mt-3 flex-1 overflow-y-auto pr-1">
+            {/* Aligned 3-Column Card Grid */}
+            <div className="flex-1 overflow-y-auto p-5">
               {filteredLabs.length === 0 ? (
-                <div className="py-12 text-center text-xs text-zinc-400">No labs match your filter.</div>
+                <div className="flex flex-col items-center justify-center py-14 text-center space-y-3">
+                  <p className="text-xs text-zinc-400">No labs match your current filters.</p>
+                  <button
+                    type="button"
+                    onClick={resetIndexFilters}
+                    className="inline-flex items-center gap-1.5 rounded-full bg-sky-500 px-3.5 py-1.5 text-xs font-semibold text-zinc-950 hover:bg-sky-400 cursor-pointer"
+                  >
+                    <RotateCcw className="h-3 w-3" /> Reset filters
+                  </button>
+                </div>
               ) : (
                 <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
                   {filteredLabs.map((lab) => {
@@ -291,26 +411,33 @@ export function LabsView({ labs, state, updateState, onToast }) {
                     return (
                       <button
                         key={lab.id}
+                        ref={active ? activeCardRef : undefined}
                         type="button"
                         onClick={() => selectLab(lab.id)}
-                        className={`flex flex-col justify-between rounded-xl p-3.5 text-left transition-colors cursor-pointer ${
+                        className={`flex h-full flex-col gap-2 rounded-xl border p-3.5 text-left transition-colors cursor-pointer ${
                           active
-                            ? 'border border-sky-500/60 bg-sky-500/12 text-zinc-950 dark:text-zinc-50'
-                            : 'bg-zinc-50 hover:bg-zinc-100 dark:bg-zinc-900/55 dark:hover:bg-zinc-900'
+                            ? 'border-sky-500/70 bg-sky-500/12 text-zinc-950 dark:text-zinc-50'
+                            : 'border-zinc-200/80 bg-zinc-50/70 hover:border-zinc-300 hover:bg-zinc-100 dark:border-zinc-800/80 dark:bg-zinc-900/50 dark:hover:border-zinc-700 dark:hover:bg-zinc-900'
                         }`}
                       >
                         <div className="flex w-full items-center justify-between gap-2">
-                          <span className={`font-mono text-[10px] font-semibold ${active ? 'text-sky-500' : 'text-sky-600/80 dark:text-sky-400/80'}`}>
-                            {lab.id} · {lab.liveClass}
+                          <span className={`font-mono text-[10px] font-semibold truncate ${active ? 'text-sky-500' : 'text-sky-600/90 dark:text-sky-400/90'}`}>
+                            {lab.id} · {shortClassLabel(lab)}
                           </span>
                           {done ? (
                             <CheckCircle2 className="h-3.5 w-3.5 text-emerald-500 shrink-0" />
                           ) : (
-                            <Circle className="h-3 w-3 opacity-25 shrink-0" />
+                            <Circle className="h-3.5 w-3.5 opacity-25 shrink-0" />
                           )}
                         </div>
-                        <div className="mt-2 line-clamp-2 text-xs font-semibold leading-snug">
-                          {lab.title}
+                        <div className="line-clamp-2 text-xs font-semibold leading-snug text-zinc-900 dark:text-zinc-100">
+                          <RichText text={lab.title} />
+                        </div>
+                        <div className="mt-auto flex items-center justify-between gap-2 pt-1 text-[10px] font-mono text-zinc-400 dark:text-zinc-500">
+                          <span>P{lab.phase}</span>
+                          <span className={lab.type === 'code' ? 'text-indigo-400' : 'text-emerald-500/90'}>
+                            {lab.type === 'code' ? 'Script' : 'No-Code'}
+                          </span>
                         </div>
                       </button>
                     );
@@ -318,8 +445,20 @@ export function LabsView({ labs, state, updateState, onToast }) {
                 </div>
               )}
             </div>
+
+            {/* Bounded Footer */}
+            <div className="flex flex-wrap items-center justify-between gap-3 border-t border-zinc-200/80 bg-zinc-50/80 px-5 py-2.5 text-[11px] text-zinc-500 dark:border-zinc-800/80 dark:bg-zinc-900/40 dark:text-zinc-400">
+              <div className="flex items-center gap-3">
+                <span className="font-mono font-medium">{doneLabsCount} / {labs.length} Done ({donePct}%)</span>
+                <div className="h-1.5 w-24 overflow-hidden rounded-full bg-zinc-200 dark:bg-zinc-800">
+                  <div className="h-full rounded-full bg-gradient-to-r from-sky-400 to-emerald-400 transition-all" style={{ width: `${donePct}%` }} />
+                </div>
+              </div>
+              <span className="font-mono text-[10px] text-zinc-400">Click card to open · Esc to close</span>
+            </div>
           </aside>
-        </div>
+        </div>,
+        document.body
       )}
 
       {/* Centered Single-Column Editorial Canvas */}

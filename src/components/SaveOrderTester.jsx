@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { GitCompare, ArrowRight } from 'lucide-react';
+import { RichText } from './RichText.jsx';
 
 const SCENARIOS = [
   {
@@ -72,7 +73,7 @@ export function SaveOrderTester() {
                 <span className="text-[11px] font-bold text-sky-500">{st.actor}</span>
                 {idx < current.steps.length - 1 && <ArrowRight className="hidden md:block h-3.5 w-3.5 text-zinc-400" />}
               </div>
-              <p className="mt-1.5 text-xs text-zinc-700 dark:text-zinc-300">{st.action}</p>
+              <p className="mt-1.5 text-xs text-zinc-700 dark:text-zinc-300"><RichText text={st.action} /></p>
             </div>
             <span
               className={`mt-3 inline-block w-fit rounded-md px-2 py-0.5 text-[10px] font-bold ${

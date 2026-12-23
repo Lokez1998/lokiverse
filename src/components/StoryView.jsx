@@ -68,13 +68,13 @@ export function StoryView({ story, state, onJumpLab, onJumpBug, onToast }) {
                   </div>
                 </div>
 
-                <div className="flex flex-wrap gap-1.5">
+                <div className="flex flex-wrap gap-1">
                   {(st.labIds || []).map((lid) => (
                     <button
                       key={lid}
                       type="button"
                       onClick={() => onJumpLab(lid)}
-                      className={`inline-flex items-center gap-1 rounded-md px-2 py-1 text-[11px] font-medium cursor-pointer ${
+                      className={`inline-flex items-center gap-1 rounded-md px-1.5 py-0.5 font-mono text-[10px] font-medium cursor-pointer ${
                         state.completedLabs[lid]
                           ? 'bg-emerald-500/15 text-emerald-500'
                           : 'bg-sky-500/10 text-sky-500 hover:bg-sky-500/20'
@@ -88,7 +88,7 @@ export function StoryView({ story, state, onJumpLab, onJumpBug, onToast }) {
                       key={bid}
                       type="button"
                       onClick={() => onJumpBug(bid)}
-                      className={`inline-flex items-center gap-1 rounded-md px-2 py-1 text-[11px] font-medium cursor-pointer ${
+                      className={`inline-flex items-center gap-1 rounded-md px-1.5 py-0.5 font-mono text-[10px] font-medium cursor-pointer ${
                         state.completedBugs[bid]
                           ? 'bg-emerald-500/15 text-emerald-500'
                           : 'bg-rose-500/10 text-rose-400 hover:bg-rose-500/20'

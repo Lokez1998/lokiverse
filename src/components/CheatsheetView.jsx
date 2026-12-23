@@ -1,5 +1,5 @@
 import React, { useState, useMemo, startTransition } from 'react';
-import { Zap, Search, RotateCcw, ChevronDown, CheckCircle2, Flame } from 'lucide-react';
+import { Zap, Search, RotateCcw, ChevronDown, CheckCircle2, Flame, Check } from 'lucide-react';
 import { RichText } from './RichText.jsx';
 import { AclSimulator } from './AclSimulator.jsx';
 import { SaveOrderTester } from './SaveOrderTester.jsx';
@@ -12,6 +12,14 @@ const QUIZ_CATS = [
   'Integrations, Enterprise & AI',
   '5-Year Senior Architecture'
 ];
+
+const QUIZ_CAT_SHORT = {
+  'Admin & Security': 'Admin & Security',
+  'Client Scripting': 'Client Scripts',
+  'Server & Business Rules': 'Server & BRs',
+  'Integrations, Enterprise & AI': 'Enterprise & AI',
+  '5-Year Senior Architecture': '5Y Senior Ops'
+};
 
 export function CheatsheetView({ cheatsheet, quiz, drills = [], state, updateState, onToast }) {
   const [search, setSearch] = useState('');
@@ -307,15 +315,24 @@ export function CheatsheetView({ cheatsheet, quiz, drills = [], state, updateSta
             </p>
           </div>
           <div className="flex items-center gap-3">
-            <label className="flex items-center gap-1.5 text-xs text-zinc-600 dark:text-zinc-300 cursor-pointer">
-              <input
-                type="checkbox"
-                checked={Boolean(state.quizReviewMissed)}
-                onChange={(e) => updateState((p) => ({ ...p, quizReviewMissed: e.target.checked }), false)}
-                className="rounded accent-sky-500"
-              />
+            <button
+              type="button"
+              onClick={() => updateState((p) => ({ ...p, quizReviewMissed: !p.quizReviewMissed }), false)}
+              className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-medium transition-colors cursor-pointer ${
+                state.quizReviewMissed
+                  ? 'border-sky-500/60 bg-sky-500/15 text-sky-600 dark:text-sky-300'
+                  : 'border-zinc-200 bg-zinc-50 text-zinc-600 hover:bg-zinc-100 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-300 dark:hover:bg-zinc-800'
+              }`}
+            >
+              <span className={`flex h-3.5 w-3.5 items-center justify-center rounded border ${
+                state.quizReviewMissed
+                  ? 'border-sky-500 bg-sky-500 text-zinc-950'
+                  : 'border-zinc-400 dark:border-zinc-600'
+              }`}>
+                {state.quizReviewMissed && <Check className="h-2.5 w-2.5 stroke-[3]" />}
+              </span>
               Review Missed Only
-            </label>
+            </button>
             <button
               type="button"
               onClick={() => {
@@ -339,9 +356,9 @@ export function CheatsheetView({ cheatsheet, quiz, drills = [], state, updateSta
                 key={cat}
                 className="rounded-xl border border-zinc-200/80 bg-zinc-50 p-3 dark:border-zinc-800 dark:bg-zinc-950/60"
               >
-                <div className="flex justify-between gap-2 text-[11px] font-semibold text-zinc-700 dark:text-zinc-200">
-                  <span className="truncate">{cat}</span>
-                  <span>{okCat}/{inCat.length}</span>
+                <div className="flex items-center justify-between gap-2 text-[11px] font-semibold text-zinc-700 dark:text-zinc-200">
+                  <span className="truncate">{QUIZ_CAT_SHORT[cat] || cat}</span>
+                  <span className="font-mono shrink-0">{okCat}/{inCat.length}</span>
                 </div>
                 <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-zinc-200 dark:bg-zinc-800">
                   <div
@@ -391,7 +408,7 @@ export function CheatsheetView({ cheatsheet, quiz, drills = [], state, updateSta
                           onClick={() => answerQuiz(qItem.id, idx)}
                           className={`w-full rounded-lg border px-3 py-2 text-left text-xs cursor-pointer transition-colors ${cls}`}
                         >
-                          <span className="font-semibold mr-2">{String.fromCharCode(65 + idx)})</span>
+                          <span className="font-mono font-semibold mr-2 opacity-60">{String.fromCharCode(65 + idx)}</span>
                           <RichText text={opt} />
                         </button>
                       );

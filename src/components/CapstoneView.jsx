@@ -1,5 +1,5 @@
 import React from 'react';
-import { Rocket, Play, Copy, ChevronDown } from 'lucide-react';
+import { Rocket, Play, Copy, ChevronDown, Check } from 'lucide-react';
 import { RichText } from './RichText.jsx';
 
 export function CapstoneView({ capstone, state, updateState, onJumpLab, onToast }) {
@@ -51,13 +51,13 @@ export function CapstoneView({ capstone, state, updateState, onJumpLab, onToast 
         {(capstone.phases || []).map((ph, idx) => (
           <div
             key={idx}
-            className="rounded-2xl border border-zinc-200/80 bg-zinc-50/50 p-5 dark:border-zinc-800/80 dark:bg-zinc-900/35 space-y-3"
+            className="flex flex-col rounded-2xl border border-zinc-200/80 bg-zinc-50/50 p-5 dark:border-zinc-800/80 dark:bg-zinc-900/35 space-y-3"
           >
-            <div className="flex items-center justify-between gap-2">
-              <h2 className="text-sm font-semibold text-zinc-900 dark:text-zinc-100">{ph.phase}</h2>
-              <span className="rounded-md bg-sky-500/10 px-2 py-0.5 text-[11px] font-medium text-sky-500">
+            <div className="space-y-1.5">
+              <span className="inline-block rounded-md bg-sky-500/10 px-2 py-0.5 text-[11px] font-medium text-sky-500">
                 {ph.badge}
               </span>
+              <h2 className="text-sm font-semibold text-zinc-900 dark:text-zinc-100">{ph.phase}</h2>
             </div>
             <p className="text-xs leading-relaxed text-zinc-600 dark:text-zinc-300">
               <RichText text={ph.summary} />
@@ -67,7 +67,7 @@ export function CapstoneView({ capstone, state, updateState, onJumpLab, onToast 
                 <li key={j}><RichText text={d} /></li>
               ))}
             </ul>
-            <div className="flex flex-wrap gap-1.5 pt-1">
+            <div className="mt-auto flex flex-wrap gap-1.5 pt-1">
               {(ph.labIds || []).map((lid) => (
                 <button
                   key={lid}
@@ -99,20 +99,29 @@ export function CapstoneView({ capstone, state, updateState, onJumpLab, onToast 
                 key={idx}
                 className="rounded-xl border border-zinc-200/80 bg-zinc-50 p-4 dark:border-zinc-800 dark:bg-zinc-950/60"
               >
-                <label className="flex items-start gap-3 cursor-pointer">
-                  <input
-                    type="checkbox"
-                    checked={checked}
-                    onChange={(e) => toggleDemoStep(idx, e.target.checked)}
-                    className="mt-1 rounded accent-emerald-500"
-                  />
+                <div
+                  role="button"
+                  tabIndex={0}
+                  onClick={() => toggleDemoStep(idx, !checked)}
+                  onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggleDemoStep(idx, !checked); } }}
+                  className="flex items-start gap-3 cursor-pointer select-none"
+                >
+                  <span
+                    className={`mt-0.5 flex h-4 w-4 shrink-0 items-center justify-center rounded border transition-colors ${
+                      checked
+                        ? 'border-emerald-500 bg-emerald-500 text-zinc-950'
+                        : 'border-zinc-400 dark:border-zinc-600'
+                    }`}
+                  >
+                    {checked && <Check className="h-3 w-3 stroke-[3]" />}
+                  </span>
                   <div>
                     <div className="text-xs font-semibold text-zinc-900 dark:text-zinc-100">{item.step}</div>
                     <p className="mt-1 text-xs text-zinc-500 dark:text-zinc-400">
                       <RichText text={item.detail} />
                     </p>
                   </div>
-                </label>
+                </div>
                 <details className="group mt-3">
                   <summary className="inline-flex cursor-pointer items-center gap-1 text-xs font-medium text-sky-500">
                     <ChevronDown className="h-3.5 w-3.5 transition-transform group-open:rotate-180" />
