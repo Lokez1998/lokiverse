@@ -40,11 +40,17 @@ export function parseFrontmatter(raw = '') {
 async function publishToDevTo(meta, body, apiKey) {
   const headers = {
     'Content-Type': 'application/json',
+    Accept: 'application/vnd.forem.api-v1+json',
     'api-key': apiKey,
     'User-Agent': 'LokiVersePublisher/1.0'
   };
 
   const listResp = await fetch('https://dev.to/api/articles/me/all?per_page=50', { headers });
+  if (listResp.status === 401) {
+    throw new Error(
+      'Dev.to returned 401 Unauthorized. Regenerate your key at https://dev.to/settings/extensions and save it cleanly (no quotes/spaces) in GitHub Secret DEVTO_API_KEY.'
+    );
+  }
   if (!listResp.ok) {
     throw new Error(`Dev.to lookup failed (${listResp.status}): ${await listResp.text()}`);
   }
@@ -121,9 +127,10 @@ async function publishToHashnode(meta, body, token, publicationId) {
 }
 
 export async function runPublish() {
-  const devtoKey = (process.env.DEVTO_API_KEY || '').trim();
-  const hashnodeToken = (process.env.HASHNODE_TOKEN || '').trim();
-  const hashnodePubId = (process.env.HASHNODE_PUBLICATION_ID || '').trim();
+  const cleanSecret = (v) => (v || '').trim().replace(/^['"]|['"]$/g, '').trim();
+  const devtoKey = cleanSecret(process.env.DEVTO_API_KEY);
+  const hashnodeToken = cleanSecret(process.env.HASHNODE_TOKEN);
+  const hashnodePubId = cleanSecret(process.env.HASHNODE_PUBLICATION_ID);
 
   if (!devtoKey && !(hashnodeToken && hashnodePubId)) {
     console.log('No DEVTO_API_KEY or HASHNODE_TOKEN configured; skipping article publish cleanly.');
