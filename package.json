@@ -1,13 +1,15 @@
 {
   "name": "lokiverse",
   "private": true,
-  "version": "2.2.8",
+  "version": "2.2.9",
   "type": "module",
   "scripts": {
     "dev": "vite",
     "build": "vite build",
+    "test": "node tests/unit.test.mjs",
+    "test:ui": "node tests/ui.verify.cjs",
     "preview": "npm run build && wrangler pages dev",
-    "predeploy": "npm.cmd version patch --no-git-tag-version",
+    "predeploy": "npm test && npm.cmd version patch --no-git-tag-version",
     "deploy": "npm run build && wrangler pages deploy dist/client --project-name lokiverse"
   },
   "dependencies": {
