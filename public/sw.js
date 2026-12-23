@@ -1,9 +1,17 @@
-const CACHE_NAME = 'lokiverse-pwa-v1';
+const CACHE_NAME = 'lokiverse-pwa-v2';
+const PRECACHE_URLS = [
+  '/',
+  '/index.html',
+  '/favicon.svg',
+  '/og-image.png',
+  '/manifest.webmanifest',
+  '/llms.txt'
+];
 
 self.addEventListener('install', (event) => {
   self.skipWaiting();
   event.waitUntil(
-    caches.open(CACHE_NAME).then((cache) => cache.addAll(['/', '/index.html', '/favicon.svg', '/manifest.webmanifest']).catch(() => {}))
+    caches.open(CACHE_NAME).then((cache) => cache.addAll(PRECACHE_URLS).catch(() => {}))
   );
 });
 
@@ -21,7 +29,7 @@ self.addEventListener('fetch', (event) => {
   const url = new URL(request.url);
   if (url.origin !== self.location.origin || url.pathname.startsWith('/api/')) return;
 
-  // Network-first for HTML/navigation so Cloudflare updates always arrive promptly
+  // Network-first for HTML/navigation so Cloudflare Pages updates arrive promptly
   if (request.mode === 'navigate' || url.pathname === '/' || url.pathname.endsWith('.html')) {
     event.respondWith(
       fetch(request)
@@ -35,7 +43,7 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // Cache-first for Vite hashed static assets (/assets/*) & icons
+  // Cache-first for Vite hashed static chunks (/assets/*), icons, and pre-cached offline assets
   event.respondWith(
     caches.match(request).then((cached) => {
       if (cached) return cached;

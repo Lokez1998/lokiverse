@@ -124,6 +124,14 @@ async function run() {
     await new Promise((r) => setTimeout(r, 700));
 
     const tabs = await evalJS(`Array.from(document.querySelectorAll('header nav button')).map(b => b.textContent)`);
+
+    // Verify ConfigMiniLab on MOD-02A + URL bar replaceState sync
+    await evalJS(`Array.from(document.querySelectorAll('aside button')).find(b => b.textContent.includes('MOD-02A')).click()`);
+    await new Promise((r) => setTimeout(r, 250));
+    await evalJS(`Array.from(document.querySelectorAll('main button')).find(b => b.textContent.includes('2. Simulate')).click()`);
+    await new Promise((r) => setTimeout(r, 250));
+    const hasConfigMiniAndUrl = await evalJS(`window.location.search === '?lab=MOD-02A' && document.body.textContent.includes('Interactive Condition & Encoded Query Builder')`);
+
     for (let i = 0; i < tabs.length; i++) {
       await evalJS(`document.querySelectorAll('header nav button')[${i}].click()`);
       await new Promise((r) => setTimeout(r, 350));
@@ -131,7 +139,7 @@ async function run() {
 
     await evalJS(`Array.from(document.querySelectorAll('header nav button')).find(b => b.textContent.includes('Debug')).click()`);
     await new Promise((r) => setTimeout(r, 300));
-    const hasDebug = await evalJS(`!!document.querySelector('main pre[aria-hidden="true"]') && Array.from(document.querySelectorAll('main button')).some(b => b.textContent.includes('Share'))`);
+    const hasDebug = await evalJS(`window.location.search.startsWith('?bug=') && !!document.querySelector('main pre[aria-hidden="true"]') && Array.from(document.querySelectorAll('main button')).some(b => b.textContent.includes('Share'))`);
 
     await evalJS(`Array.from(document.querySelectorAll('header nav button')).find(b => b.textContent.includes('Cheat & Quiz')).click()`);
     await new Promise((r) => setTimeout(r, 300));
@@ -153,8 +161,8 @@ async function run() {
     const hasPalette = await evalJS(`!!document.querySelector('input[placeholder*="Jump to any Lab"]') && document.body.textContent.includes('51 Labs • 42 Bugs • 12 Drills')`);
     const hasFooter = await evalJS(`!!document.querySelector('footer a[href*="github.com/Lokez1998/lokiverse"]') && !!document.querySelector('footer a[href*="reddit.com/r/servicenow"]')`);
 
-    console.log('Tabs:', tabs, '| Debug:', hasDebug, '| Sims:', hasSims, '| Drills:', hasDrills, '| Quiz:', hasQuiz, '| Palette:', hasPalette, '| Footer:', hasFooter, '| Errors:', errors.length);
-    if (errors.length > 0 || !hasDebug || !hasSims || !hasDrills || !hasQuiz || !hasPalette || !hasFooter) {
+    console.log('Tabs:', tabs, '| ConfigMini+URL:', hasConfigMiniAndUrl, '| Debug:', hasDebug, '| Sims:', hasSims, '| Drills:', hasDrills, '| Quiz:', hasQuiz, '| Palette:', hasPalette, '| Footer:', hasFooter, '| Errors:', errors.length);
+    if (errors.length > 0 || !hasConfigMiniAndUrl || !hasDebug || !hasSims || !hasDrills || !hasQuiz || !hasPalette || !hasFooter) {
       throw new Error('UI verification failed!');
     }
     ws.close();

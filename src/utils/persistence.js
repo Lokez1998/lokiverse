@@ -448,3 +448,233 @@ export function simulateServiceNowOutput(code = '') {
 
   return { banners, fieldChanges, serverLogs, dbActions, aborted };
 }
+
+/**
+ * Safely runs ServiceNow lab/debug snippets against interactive mock inputs so
+ * learners can toggle priority, category, role, or isLoading and test if/else branches live.
+ */
+export function executeMockServiceNow(code = '', mockEnv = {}) {
+  const env = {
+    priority: '1',
+    category: 'software',
+    role: 'itil',
+    isLoading: false,
+    short_description: '',
+    close_notes: '',
+    state: '6',
+    callerOpenTickets: 4,
+    ...mockEnv
+  };
+
+  const banners = [];
+  const fieldChanges = [];
+  const serverLogs = [];
+  const dbActions = [];
+  let aborted = false;
+
+  const formValues = {
+    priority: env.priority,
+    category: env.category,
+    short_description: env.short_description,
+    close_notes: env.close_notes,
+    state: env.state,
+    assignment_group: '',
+    caller_id: 'mock_caller_ravi',
+    work_notes: ''
+  };
+
+  const makeField = (name, val) => ({
+    toString: () => String(val ?? ''),
+    valueOf: () => val,
+    changes: () => true,
+    nil: () => !val,
+    getDisplayValue: () => String(val ?? '')
+  });
+
+  const g_form = {
+    getValue: (f) => (formValues[f] !== undefined ? String(formValues[f]) : ''),
+    setValue: (f, v) => {
+      formValues[f] = v;
+      fieldChanges.push(`${f} <- "${v}"`);
+    },
+    clearValue: (f) => {
+      formValues[f] = '';
+      fieldChanges.push(`${f} cleared`);
+    },
+    setMandatory: (f, b) => fieldChanges.push(`${f} -> Mandatory = ${Boolean(b)}`),
+    setReadOnly: (f, b) => fieldChanges.push(`${f} -> ReadOnly = ${Boolean(b)}`),
+    setVisible: (f, b) => fieldChanges.push(`${f} -> Visible = ${Boolean(b)}`),
+    addErrorMessage: (m) => banners.push({ kind: 'error', text: String(m) }),
+    addInfoMessage: (m) => banners.push({ kind: 'info', text: String(m) }),
+    showFieldMsg: (f, m, t) => banners.push({ kind: t === 'error' ? 'error' : 'info', text: `[${f}] ${m}` }),
+    hideFieldMsg: (f) => fieldChanges.push(`Cleared message on ${f}`),
+    isNewRecord: () => false
+  };
+
+  const g_user = {
+    userName: 'ravi.sharma',
+    userID: 'mock_user_ravi',
+    hasRole: (r) => env.role === 'admin' || env.role === r,
+    hasRoleExactly: (r) => env.role === r
+  };
+
+  const g_scratchpad = {
+    callerOpenTickets: env.callerOpenTickets,
+    openCount: env.callerOpenTickets,
+    isVip: env.callerOpenTickets >= 3
+  };
+
+  const gs = {
+    info: (m) => serverLogs.push(`[gs.info] ${m}`),
+    warn: (m) => serverLogs.push(`[gs.warn] ${m}`),
+    error: (m) => serverLogs.push(`[gs.error] ${m}`),
+    print: (m) => serverLogs.push(`[gs.print] ${m}`),
+    addInfoMessage: (m) => banners.push({ kind: 'info', text: String(m) }),
+    addErrorMessage: (m) => banners.push({ kind: 'error', text: String(m) }),
+    getUserName: () => 'ravi.sharma',
+    getUserID: () => 'mock_user_ravi',
+    getProperty: (_k, defVal = 'mock_prop_sys_id') => defVal || 'mock_prop_sys_id',
+    eventQueue: (ev) => dbActions.push(`Queued event "${ev}"`)
+  };
+
+  const currentData = {
+    ...formValues,
+    sys_id: 'mock_inc_001',
+    number: 'INC001001',
+    active: true,
+    reassignment_count: 1
+  };
+
+  const current = new Proxy(currentData, {
+    get(target, prop) {
+      if (prop === 'setAbortAction') {
+        return (flag) => {
+          if (flag) {
+            aborted = true;
+            dbActions.push('current.setAbortAction(true) blocked save');
+          }
+        };
+      }
+      if (prop === 'getValue') return (f) => target[f] ?? '';
+      if (prop === 'setValue') return (f, v) => { target[f] = v; fieldChanges.push(`current.${f} <- "${v}"`); };
+      if (prop === 'update') return () => dbActions.push('current.update() called');
+      return makeField(String(prop), target[prop]);
+    },
+    set(target, prop, value) {
+      target[prop] = value;
+      fieldChanges.push(`current.${String(prop)} <- "${value}"`);
+      return true;
+    }
+  });
+
+  const previous = {
+    assignment_group: makeField('assignment_group', 'old_group'),
+    state: makeField('state', '1'),
+    priority: makeField('priority', '3')
+  };
+
+  function GlideRecord(table) {
+    let rowsLeft = 1;
+    this.table = table;
+    this.number = 'INC009999';
+    this.sys_id = 'mock_rec_999';
+    this.state = env.state;
+    this.short_description = env.short_description || 'Mock record';
+    this.addQuery = () => {};
+    this.addActiveQuery = () => {};
+    this.addEncodedQuery = () => {};
+    this.setLimit = () => {};
+    this.query = () => dbActions.push(`GlideRecord('${table}').query()`);
+    this.get = () => { dbActions.push(`GlideRecord('${table}').get()`); return true; };
+    this.next = () => {
+      if (rowsLeft > 0) {
+        rowsLeft -= 1;
+        return true;
+      }
+      return false;
+    };
+    this.getValue = (f) => this[f] ?? '';
+    this.setValue = (f, v) => { this[f] = v; };
+    this.update = () => dbActions.push(`Updated row in "${table}"`);
+    this.insert = () => dbActions.push(`Inserted row in "${table}"`);
+  }
+
+  function GlideAggregate(table) {
+    let rowsLeft = 1;
+    this.addQuery = () => {};
+    this.addAggregate = () => {};
+    this.groupBy = () => {};
+    this.query = () => dbActions.push(`GlideAggregate('${table}').query()`);
+    this.next = () => {
+      if (rowsLeft > 0) {
+        rowsLeft -= 1;
+        return true;
+      }
+      return false;
+    };
+    this.getAggregate = () => String(env.callerOpenTickets);
+  }
+
+  function GlideAjax(scriptInclude) {
+    this.addParam = () => {};
+    this.getXMLAnswer = (cb) => {
+      dbActions.push(`GlideAjax('${scriptInclude}').getXMLAnswer()`);
+      if (typeof cb === 'function') cb('{"status":"ok","department":"IT Ops"}');
+    };
+    this.getXML = (cb) => {
+      dbActions.push(`GlideAjax('${scriptInclude}').getXML()`);
+      if (typeof cb === 'function') cb({ responseXML: { documentElement: { getAttribute: () => 'ok' } } });
+    };
+  }
+
+  function GlideDateTime() {
+    const dt = new Date('2026-12-23T10:00:00Z');
+    this.addDaysUTC = (n) => dt.setUTCDate(dt.getUTCDate() + Number(n || 0));
+    this.getDisplayValue = () => dt.toISOString().slice(0, 19).replace('T', ' ');
+    this.toString = () => this.getDisplayValue();
+  }
+
+  const Class = { create: () => function CreatedClass() {} };
+  const AbstractAjaxProcessor = {};
+  const ObjectHelper = { extendsObject: (_base, proto) => proto };
+
+  try {
+    const runner = new Function(
+      'g_form', 'g_user', 'g_scratchpad', 'gs', 'current', 'previous',
+      'GlideRecord', 'GlideAggregate', 'GlideAjax', 'GlideDateTime',
+      'Class', 'AbstractAjaxProcessor', 'alert', 'confirm',
+      `${code}
+       if (typeof onLoad === 'function') { onLoad(); }
+       if (typeof onChange === 'function') { onChange(null, '3', ${JSON.stringify(env.category)}, ${Boolean(env.isLoading)}); }
+       if (typeof onSubmit === 'function') {
+         var submitRes = onSubmit();
+         if (submitRes === false) throw new Error('__SUBMIT_ABORTED__');
+       }
+       if (typeof onCellEdit === 'function') {
+         onCellEdit(['mock_1'], 'incident', 'state', '2', ${JSON.stringify(env.state)}, function(ok){ if (ok === false) throw new Error('__CELL_ABORTED__'); });
+       }`
+    );
+
+    runner(
+      g_form, g_user, g_scratchpad, gs, current, previous,
+      GlideRecord, GlideAggregate, GlideAjax, GlideDateTime,
+      Class, AbstractAjaxProcessor,
+      (m) => banners.push({ kind: 'warn', text: `Browser Alert: ${m}` }),
+      () => true
+    );
+  } catch (err) {
+    if (err?.message === '__SUBMIT_ABORTED__' || err?.message === '__CELL_ABORTED__') {
+      aborted = true;
+      dbActions.push('Form/Cell save blocked (`return false` / `callback(false)`)');
+    } else {
+      return { executed: false, error: err?.message || 'Runtime preview fallback', ...simulateServiceNowOutput(code) };
+    }
+  }
+
+  if (!banners.length && !fieldChanges.length && !serverLogs.length && !dbActions.length) {
+    const staticFallback = simulateServiceNowOutput(code);
+    return { executed: true, branchEmpty: true, ...staticFallback };
+  }
+
+  return { executed: true, branchEmpty: false, banners, fieldChanges, serverLogs, dbActions, aborted };
+}

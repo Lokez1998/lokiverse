@@ -94,6 +94,45 @@ export default function App() {
     }
   }, [state.theme]);
 
+  // Keep browser URL bar synced so Refresh / Copy URL preserves active Lab, Bug, or View
+  useEffect(() => {
+    try {
+      let nextSearch = `?view=${encodeURIComponent(state.activeView || 'labs')}`;
+      if (state.activeView === 'labs' && state.activeLabId) {
+        nextSearch = `?lab=${encodeURIComponent(state.activeLabId)}`;
+      } else if (state.activeView === 'debug' && state.activeDebugId) {
+        nextSearch = `?bug=${encodeURIComponent(state.activeDebugId)}`;
+      }
+      if (window.location.search !== nextSearch) {
+        window.history.replaceState(null, '', `${window.location.pathname}${nextSearch}`);
+      }
+    } catch {
+      // Ignore history errors in restricted frames
+    }
+  }, [state.activeView, state.activeLabId, state.activeDebugId]);
+
+  // Warm lazy-loaded view chunks when idle online so all 6 tabs work offline
+  useEffect(() => {
+    if (typeof navigator !== 'undefined' && navigator.onLine === false) return undefined;
+    const warm = () => {
+      import('./components/StoryView.jsx').catch(() => {});
+      import('./components/CapstoneView.jsx').catch(() => {});
+      import('./components/DebugView.jsx').catch(() => {});
+      import('./components/RoadmapView.jsx').catch(() => {});
+      import('./components/CheatsheetView.jsx').catch(() => {});
+    };
+    const timer = typeof window.requestIdleCallback === 'function'
+      ? window.requestIdleCallback(warm, { timeout: 2500 })
+      : setTimeout(warm, 1800);
+    return () => {
+      if (typeof window.cancelIdleCallback === 'function' && typeof timer === 'number') {
+        window.cancelIdleCallback(timer);
+      } else {
+        clearTimeout(timer);
+      }
+    };
+  }, []);
+
   useEffect(() => {
     function onKeyDown(e) {
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {

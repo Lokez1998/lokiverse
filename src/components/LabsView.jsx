@@ -6,6 +6,7 @@ import {
 } from 'lucide-react';
 import { RichText } from './RichText.jsx';
 import { AclSimulator } from './AclSimulator.jsx';
+import { ConfigMiniLab } from './ConfigMiniLab.jsx';
 import { CodeEditor } from './CodeEditor.jsx';
 import { RuntimePreviewBox } from './RuntimePreviewBox.jsx';
 import { runDiagnosticWithAst, applyDailyStreak } from '../utils/persistence.js';
@@ -548,6 +549,7 @@ export function LabsView({ labs, state, updateState, onToast }) {
                     <AclSimulator />
                   </div>
                 )}
+                <ConfigMiniLab labId={activeLab.id} />
               </>
             ) : activeLab.codeLab ? (
               <>

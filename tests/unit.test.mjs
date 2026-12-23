@@ -3,6 +3,7 @@ import {
   applyDailyStreak,
   mergeCloudStates,
   simulateServiceNowOutput,
+  executeMockServiceNow,
   runDiagnosticWithAst
 } from '../src/utils/persistence.js';
 
@@ -75,6 +76,24 @@ const serverSim = simulateServiceNowOutput(`
 `);
 assert.equal(serverSim.aborted, true);
 assert.equal(serverSim.serverLogs.length, 1);
+
+// 3b. Live branching mock execution (if vs else branches)
+const branchScript = `
+function onLoad() {
+  if (g_form.getValue('priority') == '1') {
+    g_form.addErrorMessage('P1 Alert!');
+  } else {
+    g_form.addInfoMessage('Normal Priority');
+  }
+}
+`;
+const branchP1 = executeMockServiceNow(branchScript, { priority: '1' });
+assert.equal(branchP1.banners[0]?.kind, 'error');
+assert.equal(branchP1.banners[0]?.text, 'P1 Alert!');
+
+const branchP4 = executeMockServiceNow(branchScript, { priority: '4' });
+assert.equal(branchP4.banners[0]?.kind, 'info');
+assert.equal(branchP4.banners[0]?.text, 'Normal Priority');
 
 // 4. Acorn AST diagnostics
 const badSyntax = await runDiagnosticWithAst('function onLoad( { }', [], []);
