@@ -166,7 +166,7 @@ export function TopNav({
                   </div>
                   {state.syncCode && (
                     <div className="flex items-center justify-between text-[10px] text-zinc-500">
-                      <span>Code: <strong className="text-zinc-300">{state.syncCode}</strong></span>
+                      <span>Code: <strong className="text-zinc-800 dark:text-zinc-200">{state.syncCode}</strong></span>
                       <button
                         type="button"
                         onClick={onUnlinkCloud}

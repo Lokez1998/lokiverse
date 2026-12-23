@@ -54,7 +54,7 @@ export function CheatsheetView({ cheatsheet, quiz, drills = [], state, updateSta
   }
 
   return (
-    <div className="space-y-5">
+    <div className="mx-auto max-w-5xl space-y-5">
       {/* Sub-Tabs for ADHD Focus */}
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-zinc-200 pb-3 dark:border-zinc-800">
         <div className="flex flex-wrap gap-1.5">
@@ -80,7 +80,7 @@ export function CheatsheetView({ cheatsheet, quiz, drills = [], state, updateSta
         <>
           {/* Decision Ladder + Business Rules Matrix */}
       <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
-        <div className="rounded-2xl border border-zinc-200 bg-white p-5 dark:border-zinc-800/80 dark:bg-zinc-900/60">
+        <div className="rounded-2xl border border-zinc-200/80 bg-zinc-50/50 p-5 dark:border-zinc-800/80 dark:bg-zinc-900/35">
           <h2 className="flex items-center gap-2 text-sm font-semibold text-zinc-900 dark:text-zinc-100">
             <Zap className="h-4 w-4 text-sky-400" /> 6-Layer Golden Decision Ladder (No-Code First)
           </h2>
@@ -106,7 +106,7 @@ export function CheatsheetView({ cheatsheet, quiz, drills = [], state, updateSta
           </div>
         </div>
 
-        <div className="rounded-2xl border border-zinc-200 bg-white p-5 dark:border-zinc-800/80 dark:bg-zinc-900/60">
+        <div className="rounded-2xl border border-zinc-200/80 bg-zinc-50/50 p-5 dark:border-zinc-800/80 dark:bg-zinc-900/35">
           <h2 className="text-sm font-semibold text-zinc-900 dark:text-zinc-100">
             5 Business Rules Matrix (Restaurant Analogy)
           </h2>
@@ -135,7 +135,7 @@ export function CheatsheetView({ cheatsheet, quiz, drills = [], state, updateSta
 
       {/* Execution Order + Notification Triage */}
       <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
-        <div className="rounded-2xl border border-zinc-200 bg-white p-5 dark:border-zinc-800/80 dark:bg-zinc-900/60">
+        <div className="rounded-2xl border border-zinc-200/80 bg-zinc-50/50 p-5 dark:border-zinc-800/80 dark:bg-zinc-900/35">
           <h3 className="text-sm font-semibold text-zinc-900 dark:text-zinc-100">10-Step Save Execution Order</h3>
           <ol className="mt-3 list-decimal pl-5 space-y-1.5 text-xs text-zinc-600 dark:text-zinc-300">
             {(cheatsheet.executionOrder || []).map((s, i) => (
@@ -144,7 +144,7 @@ export function CheatsheetView({ cheatsheet, quiz, drills = [], state, updateSta
           </ol>
         </div>
 
-        <div className="rounded-2xl border border-zinc-200 bg-white p-5 dark:border-zinc-800/80 dark:bg-zinc-900/60">
+        <div className="rounded-2xl border border-zinc-200/80 bg-zinc-50/50 p-5 dark:border-zinc-800/80 dark:bg-zinc-900/35">
           <h3 className="text-sm font-semibold text-zinc-900 dark:text-zinc-100">6-Step Email Notification Diagnostic</h3>
           <ol className="mt-3 list-decimal pl-5 space-y-1.5 text-xs text-zinc-600 dark:text-zinc-300">
             {(cheatsheet.notification6Steps || []).map((s, i) => (
@@ -155,7 +155,7 @@ export function CheatsheetView({ cheatsheet, quiz, drills = [], state, updateSta
       </div>
 
       {/* Searchable Matrix + API Drawers */}
-      <div className="rounded-2xl border border-zinc-200 bg-white p-5 dark:border-zinc-800/80 dark:bg-zinc-900/60 space-y-4">
+      <div className="rounded-2xl border border-zinc-200/80 bg-zinc-50/50 p-5 dark:border-zinc-800/80 dark:bg-zinc-900/35 space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <h3 className="text-sm font-semibold text-zinc-900 dark:text-zinc-100">
             5-Second Tool Picker Matrix
@@ -239,7 +239,7 @@ export function CheatsheetView({ cheatsheet, quiz, drills = [], state, updateSta
           if (nextDone && !wasDone) onToast('Drill completed! +15 XP');
         }
         return (
-        <div className="rounded-2xl border border-zinc-200 bg-white p-5 dark:border-zinc-800/80 dark:bg-zinc-900/60 space-y-3">
+        <div className="rounded-2xl border border-zinc-200/80 bg-zinc-50/50 p-5 dark:border-zinc-800/80 dark:bg-zinc-900/35 space-y-3">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <h2 className="flex items-center gap-2 text-sm font-semibold text-zinc-900 dark:text-zinc-100">
               <Flame className="h-4 w-4 text-amber-400" /> {drills.length} Rapid Micro-Drills (From 100-Examples &amp; Real-Time PDFs)
@@ -296,7 +296,7 @@ export function CheatsheetView({ cheatsheet, quiz, drills = [], state, updateSta
       })()}
 
       {subTab === 'quiz' && (
-      <div className="rounded-2xl border border-zinc-200 bg-white p-6 dark:border-zinc-800/80 dark:bg-zinc-900/60 space-y-5">
+      <div className="rounded-2xl border border-zinc-200/80 bg-zinc-50/50 p-6 dark:border-zinc-800/80 dark:bg-zinc-900/35 space-y-5">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
             <h2 className="text-base font-bold text-zinc-900 dark:text-zinc-100">

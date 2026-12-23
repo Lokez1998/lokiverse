@@ -136,7 +136,7 @@ async function run() {
     await new Promise((r) => setTimeout(r, 250));
     await evalJS(`Array.from(document.querySelectorAll('main button')).find(b => b.textContent.includes('2. Simulate')).click()`);
     await new Promise((r) => setTimeout(r, 250));
-    const hasConfigMiniAndUrl = await evalJS(`window.location.search === '?lab=MOD-02A' && document.body.textContent.includes('Interactive Condition & Encoded Query Builder')`);
+    const hasConfigMiniAndUrl = await evalJS(`window.location.search === '?lab=MOD-02A' && document.body.textContent.includes('Interactive Condition & Encoded Query Builder') && !document.body.textContent.includes('A) ')`);
 
     for (let i = 0; i < tabs.length; i++) {
       await evalJS(`document.querySelectorAll('header nav button')[${i}].click()`);

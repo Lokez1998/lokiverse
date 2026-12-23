@@ -14,8 +14,8 @@ export function StoryView({ story, state, onJumpLab, onJumpBug, onToast }) {
   }
 
   return (
-    <div className="space-y-6">
-      <div className="rounded-2xl border border-zinc-200 bg-white p-6 dark:border-zinc-800/80 dark:bg-zinc-900/60">
+    <div className="mx-auto max-w-5xl space-y-6">
+      <div className="rounded-2xl border border-zinc-200/80 bg-zinc-50/60 p-6 dark:border-zinc-800/80 dark:bg-zinc-900/40">
         <div className="flex flex-wrap items-center gap-2 text-xs font-medium">
           <span className="rounded-md bg-emerald-500/15 px-2.5 py-0.5 text-emerald-500">Day 0 Greenfield Build</span>
           <span className="rounded-md bg-amber-500/15 px-2.5 py-0.5 text-amber-500">5+ Years Production Depth</span>
@@ -37,7 +37,7 @@ export function StoryView({ story, state, onJumpLab, onJumpBug, onToast }) {
           return (
             <div
               key={idx}
-              className="flex flex-col justify-between rounded-2xl border border-zinc-200 bg-white p-5 dark:border-zinc-800/80 dark:bg-zinc-900/60"
+              className="flex flex-col justify-between rounded-2xl border border-zinc-200/80 bg-zinc-50/50 p-5 dark:border-zinc-800/80 dark:bg-zinc-900/35"
             >
               <div>
                 <div className="flex items-center justify-between gap-2 text-xs">
@@ -105,7 +105,7 @@ export function StoryView({ story, state, onJumpLab, onJumpBug, onToast }) {
       </div>
 
       <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
-        <div className="rounded-2xl border border-zinc-200 bg-white p-5 dark:border-zinc-800/80 dark:bg-zinc-900/60">
+        <div className="rounded-2xl border border-zinc-200/80 bg-zinc-50/50 p-5 dark:border-zinc-800/80 dark:bg-zinc-900/35">
           <div className="flex items-center justify-between gap-2">
             <h3 className="flex items-center gap-2 text-sm font-semibold text-zinc-900 dark:text-zinc-100">
               <ShieldCheck className="h-4 w-4 text-emerald-400" /> Pre-PR Senior Code Review Guardrails
@@ -128,7 +128,7 @@ export function StoryView({ story, state, onJumpLab, onJumpBug, onToast }) {
           </ul>
         </div>
 
-        <div className="rounded-2xl border border-zinc-200 bg-white p-5 dark:border-zinc-800/80 dark:bg-zinc-900/60">
+        <div className="rounded-2xl border border-zinc-200/80 bg-zinc-50/50 p-5 dark:border-zinc-800/80 dark:bg-zinc-900/35">
           <h3 className="flex items-center gap-2 text-sm font-semibold text-zinc-900 dark:text-zinc-100">
             <AlertOctagon className="h-4 w-4 text-rose-400" /> 3 AM Production War-Room Triage Runbooks
           </h3>

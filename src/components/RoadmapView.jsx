@@ -5,12 +5,12 @@ export function RoadmapView({ roadmap, state, onJumpLab, onJumpBug }) {
   const [mode, setMode] = useState('live');
 
   return (
-    <div className="rounded-2xl border border-zinc-200 bg-white p-6 dark:border-zinc-800/80 dark:bg-zinc-900/60 space-y-5">
+    <div className="mx-auto max-w-5xl rounded-2xl border border-zinc-200/80 bg-zinc-50/50 p-6 dark:border-zinc-800/80 dark:bg-zinc-900/35 space-y-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h1 className="flex items-center gap-2 text-lg font-bold text-zinc-900 dark:text-zinc-50">
             <Map className="h-5 w-5 text-sky-400" />
-            Dual Syllabus Roadmap (D1–D54 + 5Y &amp; M1–M27)
+            Dual Syllabus Roadmap (D1–D56 + 5Y &amp; M1–M27)
           </h1>
           <p className="mt-1 text-xs text-zinc-500 dark:text-zinc-400">
             Click any Lab or Bug pill to jump straight into hands-on execution. Future D55+ updates preserve your saved progress cleanly.

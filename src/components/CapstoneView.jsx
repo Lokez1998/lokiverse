@@ -21,8 +21,8 @@ export function CapstoneView({ capstone, state, updateState, onJumpLab, onToast 
   }
 
   return (
-    <div className="space-y-6">
-      <div className="rounded-2xl border border-zinc-200 bg-white p-6 dark:border-zinc-800/80 dark:bg-zinc-900/60">
+    <div className="mx-auto max-w-5xl space-y-6">
+      <div className="rounded-2xl border border-zinc-200/80 bg-zinc-50/60 p-6 dark:border-zinc-800/80 dark:bg-zinc-900/40">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div>
             <div className="flex flex-wrap gap-2 text-xs font-medium">
@@ -51,7 +51,7 @@ export function CapstoneView({ capstone, state, updateState, onJumpLab, onToast 
         {(capstone.phases || []).map((ph, idx) => (
           <div
             key={idx}
-            className="rounded-2xl border border-zinc-200 bg-white p-5 dark:border-zinc-800/80 dark:bg-zinc-900/60 space-y-3"
+            className="rounded-2xl border border-zinc-200/80 bg-zinc-50/50 p-5 dark:border-zinc-800/80 dark:bg-zinc-900/35 space-y-3"
           >
             <div className="flex items-center justify-between gap-2">
               <h2 className="text-sm font-semibold text-zinc-900 dark:text-zinc-100">{ph.phase}</h2>
@@ -87,7 +87,7 @@ export function CapstoneView({ capstone, state, updateState, onJumpLab, onToast 
         ))}
       </div>
 
-      <div className="rounded-2xl border border-zinc-200 bg-white p-6 dark:border-zinc-800/80 dark:bg-zinc-900/60">
+      <div className="rounded-2xl border border-zinc-200/80 bg-zinc-50/50 p-6 dark:border-zinc-800/80 dark:bg-zinc-900/35">
         <h2 className="text-sm font-semibold text-zinc-900 dark:text-zinc-100">
           5-Step Live Interview PDI Demo Checklist
         </h2>
@@ -129,7 +129,7 @@ export function CapstoneView({ capstone, state, updateState, onJumpLab, onToast 
       </div>
 
       <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-        <div className="rounded-2xl border border-zinc-200 bg-white p-5 dark:border-zinc-800/80 dark:bg-zinc-900/60">
+        <div className="rounded-2xl border border-zinc-200/80 bg-zinc-50/50 p-5 dark:border-zinc-800/80 dark:bg-zinc-900/35">
           <div className="flex items-center justify-between">
             <h3 className="text-sm font-semibold text-zinc-900 dark:text-zinc-100">LinkedIn Project Summary</h3>
             <button
@@ -144,7 +144,7 @@ export function CapstoneView({ capstone, state, updateState, onJumpLab, onToast 
             <RichText text={capstone.summaries?.linkedin} />
           </p>
         </div>
-        <div className="rounded-2xl border border-zinc-200 bg-white p-5 dark:border-zinc-800/80 dark:bg-zinc-900/60">
+        <div className="rounded-2xl border border-zinc-200/80 bg-zinc-50/50 p-5 dark:border-zinc-800/80 dark:bg-zinc-900/35">
           <div className="flex items-center justify-between">
             <h3 className="text-sm font-semibold text-zinc-900 dark:text-zinc-100">Naukri / Resume Block</h3>
             <button

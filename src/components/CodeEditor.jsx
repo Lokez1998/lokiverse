@@ -63,7 +63,7 @@ export function CodeEditor({
       <pre
         ref={gutterRef}
         aria-hidden="true"
-        className="select-none overflow-hidden border-r border-zinc-800/80 bg-zinc-900/60 px-3 py-4 text-right text-zinc-500"
+        className="select-none self-stretch overflow-hidden border-r border-zinc-800/80 bg-zinc-900/50 px-3 py-4 text-right text-zinc-500"
       >
         {lineNumbers}
       </pre>

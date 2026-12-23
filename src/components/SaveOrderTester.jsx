@@ -38,7 +38,7 @@ export function SaveOrderTester() {
   const current = SCENARIOS.find((s) => s.id === selectedId) || SCENARIOS[0];
 
   return (
-    <div className="rounded-2xl border border-zinc-200 bg-white p-5 dark:border-zinc-800/80 dark:bg-zinc-900/60 space-y-4">
+    <div className="rounded-2xl border border-zinc-200/80 bg-zinc-50/50 p-5 dark:border-zinc-800/80 dark:bg-zinc-900/35 space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h3 className="flex items-center gap-2 text-sm font-semibold text-zinc-900 dark:text-zinc-100">
           <GitCompare className="h-4 w-4 text-emerald-400" /> Interactive "Who Wins?" Execution Order Tester

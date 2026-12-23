@@ -485,7 +485,7 @@ export function LabsView({ labs, state, updateState, onToast }) {
                         }`}
                       >
                         <span className="font-mono font-semibold mr-2 opacity-60">{String.fromCharCode(65 + idx)}</span>
-                        <RichText text={opt} />
+                        <RichText text={opt.replace(/^[A-D]\)\s*/i, '')} />
                       </button>
                     );
                   })}
@@ -535,7 +535,7 @@ export function LabsView({ labs, state, updateState, onToast }) {
                         className={`w-full rounded-xl px-4 py-3 text-left text-xs leading-relaxed transition-colors cursor-pointer ${cls}`}
                       >
                         <span className="font-mono font-semibold mr-2 opacity-60">{String.fromCharCode(65 + idx)}</span>
-                        <RichText text={opt} />
+                        <RichText text={opt.replace(/^[A-D]\)\s*/i, '')} />
                       </button>
                     );
                   })}
