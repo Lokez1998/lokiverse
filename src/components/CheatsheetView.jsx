@@ -225,26 +225,62 @@ export function CheatsheetView({ cheatsheet, quiz, drills = [], state, updateSta
         </>
       )}
 
-      {subTab === 'drills' && drills.length > 0 && (
+      {subTab === 'drills' && drills.length > 0 && (() => {
+        const drilledMap = state.completedDrills || {};
+        const drilledCount = drills.filter((d) => Boolean(drilledMap[d.id])).length;
+        function toggleDrill(id, nextDone) {
+          const wasDone = Boolean(drilledMap[id]);
+          updateState((prev) => ({
+            ...prev,
+            ...(nextDone ? applyDailyStreak(prev) : {}),
+            xp: nextDone && !wasDone ? prev.xp + 15 : prev.xp,
+            completedDrills: { ...prev.completedDrills, [id]: nextDone }
+          }));
+          if (nextDone && !wasDone) onToast('Drill completed! +15 XP');
+        }
+        return (
         <div className="rounded-2xl border border-zinc-200 bg-white p-5 dark:border-zinc-800/80 dark:bg-zinc-900/60 space-y-3">
-          <div className="flex items-center justify-between">
+          <div className="flex flex-wrap items-center justify-between gap-2">
             <h2 className="flex items-center gap-2 text-sm font-semibold text-zinc-900 dark:text-zinc-100">
-              <Flame className="h-4 w-4 text-amber-400" /> 12 Rapid Micro-Drills (From 100-Examples &amp; Real-Time PDFs)
+              <Flame className="h-4 w-4 text-amber-400" /> {drills.length} Rapid Micro-Drills (From 100-Examples &amp; Real-Time PDFs)
             </h2>
-            <span className="text-[11px] text-zinc-400">Expand any card to check best code &amp; trap</span>
+            <span className="rounded-md bg-emerald-500/15 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-500">
+              {drilledCount} / {drills.length} Drilled
+            </span>
           </div>
           <div className="grid grid-cols-1 gap-2.5 md:grid-cols-2">
-            {drills.map((d) => (
+            {drills.map((d) => {
+              const isDrilled = Boolean(drilledMap[d.id]);
+              return (
               <details
                 key={d.id}
-                className="group rounded-xl border border-zinc-200/80 bg-zinc-50 px-3.5 py-2.5 dark:border-zinc-800 dark:bg-zinc-950/60"
+                className={`group rounded-xl border px-3.5 py-2.5 ${
+                  isDrilled
+                    ? 'border-emerald-500/40 bg-emerald-500/5'
+                    : 'border-zinc-200/80 bg-zinc-50 dark:border-zinc-800 dark:bg-zinc-950/60'
+                }`}
               >
                 <summary className="flex cursor-pointer list-none items-center justify-between gap-2 text-xs font-semibold text-zinc-800 dark:text-zinc-200">
-                  <span className="truncate"><span className="font-mono text-sky-500 mr-1.5">{d.id}</span>{d.title}</span>
+                  <span className="truncate flex items-center gap-1.5">
+                    {isDrilled && <CheckCircle2 className="h-3.5 w-3.5 shrink-0 text-emerald-500" />}
+                    <span className="font-mono text-sky-500">{d.id}</span>
+                    <span className="truncate">{d.title}</span>
+                  </span>
                   <ChevronDown className="h-3.5 w-3.5 shrink-0 text-zinc-400 transition-transform group-open:rotate-180" />
                 </summary>
                 <div className="mt-2.5 space-y-2 border-t border-zinc-200/80 pt-2.5 text-xs dark:border-zinc-800">
-                  <div className="text-[11px] text-zinc-400">{d.source}</div>
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-[11px] text-zinc-400">{d.source}</span>
+                    <label className="inline-flex items-center gap-1.5 text-[11px] font-medium text-emerald-600 dark:text-emerald-400 cursor-pointer">
+                      <input
+                        type="checkbox"
+                        checked={isDrilled}
+                        onChange={(e) => toggleDrill(d.id, e.target.checked)}
+                        className="rounded accent-emerald-500"
+                      />
+                      Mark Drilled (+15 XP)
+                    </label>
+                  </div>
                   <p className="text-zinc-700 dark:text-zinc-300"><RichText text={d.prompt} /></p>
                   <pre className="overflow-x-auto rounded-lg border border-zinc-800 bg-zinc-950 p-2.5 font-mono text-[11px] text-emerald-300">
                     {d.bestCode}
@@ -252,10 +288,12 @@ export function CheatsheetView({ cheatsheet, quiz, drills = [], state, updateSta
                   <div className="text-rose-400 text-[11px]"><strong>Trap: </strong><RichText text={d.trap} /></div>
                 </div>
               </details>
-            ))}
+              );
+            })}
           </div>
         </div>
-      )}
+        );
+      })()}
 
       {subTab === 'quiz' && (
       <div className="rounded-2xl border border-zinc-200 bg-white p-6 dark:border-zinc-800/80 dark:bg-zinc-900/60 space-y-5">

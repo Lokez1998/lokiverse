@@ -1,6 +1,8 @@
 import React, { useState, useMemo } from 'react';
-import { Bug, CheckCircle2, Circle, Play, Lightbulb, Eye, RotateCcw, AlertTriangle } from 'lucide-react';
+import { Bug, CheckCircle2, Circle, Play, Lightbulb, Eye, RotateCcw, AlertTriangle, Share2 } from 'lucide-react';
 import { RichText } from './RichText.jsx';
+import { CodeEditor } from './CodeEditor.jsx';
+import { RuntimePreviewBox } from './RuntimePreviewBox.jsx';
 import { runDiagnosticWithAst, applyDailyStreak } from '../utils/persistence.js';
 
 const RANGES = [
@@ -131,18 +133,33 @@ export function DebugView({ bugs, state, updateState, onToast }) {
 
         <section className="lg:col-span-8 xl:col-span-9">
           <div className="rounded-2xl border border-zinc-200 bg-white p-6 dark:border-zinc-800/80 dark:bg-zinc-900/60 space-y-4">
-            <div className="flex flex-wrap items-center gap-2 text-xs font-medium">
-              <span className="rounded-md bg-rose-500/15 px-2.5 py-0.5 text-rose-500">
-                {activeBug.id} • {activeBug.difficulty}
-              </span>
-              <span className="rounded-md bg-zinc-100 px-2.5 py-0.5 text-zinc-600 dark:bg-zinc-800 dark:text-zinc-300">
-                {activeBug.moduleRef}
-              </span>
-              {isDone && (
-                <span className="rounded-md bg-emerald-500/15 px-2.5 py-0.5 text-emerald-500">
-                  Squashed (+150 XP)
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="flex flex-wrap items-center gap-2 text-xs font-medium">
+                <span className="rounded-md bg-rose-500/15 px-2.5 py-0.5 text-rose-500">
+                  {activeBug.id} • {activeBug.difficulty}
                 </span>
-              )}
+                <span className="rounded-md bg-zinc-100 px-2.5 py-0.5 text-zinc-600 dark:bg-zinc-800 dark:text-zinc-300">
+                  {activeBug.moduleRef}
+                </span>
+                {isDone && (
+                  <span className="rounded-md bg-emerald-500/15 px-2.5 py-0.5 text-emerald-500">
+                    Squashed (+150 XP)
+                  </span>
+                )}
+              </div>
+              <button
+                type="button"
+                onClick={() => {
+                  const shareUrl = `${window.location.origin}/?bug=${encodeURIComponent(activeBug.id)}`;
+                  navigator.clipboard?.writeText(shareUrl);
+                  onToast(`Copied link to ${activeBug.id}`);
+                }}
+                className="flex items-center gap-1 rounded-lg border border-zinc-200 px-2.5 py-1 text-xs font-medium text-zinc-600 hover:border-rose-400 dark:border-zinc-700 dark:text-zinc-300 cursor-pointer"
+                title="Copy direct share link to this bug"
+              >
+                <Share2 className="h-3.5 w-3.5 text-rose-400" />
+                <span>Share</span>
+              </button>
             </div>
 
             <h1 className="flex items-center gap-2 text-lg font-bold text-zinc-900 dark:text-zinc-50">
@@ -155,17 +172,17 @@ export function DebugView({ bugs, state, updateState, onToast }) {
               <div className="text-zinc-500 dark:text-zinc-400"><strong>Root Symptom: </strong><RichText text={activeBug.symptom} /></div>
             </div>
 
-            <textarea
-              rows={11}
-              spellCheck={false}
+            <CodeEditor
               value={codeVal}
-              onChange={(e) =>
+              onChange={(val) =>
                 updateState((p) => ({
                   ...p,
-                  debugCodeDrafts: { ...p.debugCodeDrafts, [activeBug.id]: e.target.value }
+                  debugCodeDrafts: { ...p.debugCodeDrafts, [activeBug.id]: val }
                 }), false)
               }
-              className="w-full rounded-xl border border-zinc-800 bg-zinc-950 p-4 font-mono text-xs leading-relaxed text-zinc-100 focus:border-rose-500 focus:outline-none"
+              rows={11}
+              accent="rose"
+              ariaLabel="Debug Ticket JavaScript Editor"
             />
 
             <div className="flex flex-wrap items-center gap-2">
@@ -233,8 +250,11 @@ export function DebugView({ bugs, state, updateState, onToast }) {
                 }`}
               >
                 {fb.ok ? (
-                  <div className="flex items-center gap-1.5 font-semibold">
-                    <CheckCircle2 className="h-4 w-4" /> Fix verified! Clean ServiceNow pattern detected.
+                  <div className="space-y-2.5">
+                    <div className="flex items-center gap-1.5 font-semibold">
+                      <CheckCircle2 className="h-4 w-4" /> Fix verified! Clean ServiceNow pattern detected.
+                    </div>
+                    <RuntimePreviewBox code={codeVal} />
                   </div>
                 ) : (
                   <>

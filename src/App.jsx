@@ -12,6 +12,7 @@ import {
 import {
   loadInitialState,
   saveLocalState,
+  createDefaultState,
   connectLocalFolder,
   isFolderConnected,
   encodeTC4X,
@@ -198,6 +199,13 @@ export default function App() {
     showToast('Cloud sync unlinked; keeping local browser save.');
   }
 
+  function handleResetAll() {
+    const fresh = { ...createDefaultState(), theme: state.theme };
+    setState(saveLocalState(fresh, true));
+    setCloudStatus('');
+    showToast('All local progress reset to Day 0!');
+  }
+
   async function handleConnectFolder() {
     try {
       const res = await connectLocalFolder(state);
@@ -261,6 +269,7 @@ export default function App() {
         onOpenPalette={() => setPaletteOpen(true)}
         onConnectSyncCode={handleConnectSyncCode}
         onUnlinkCloud={handleUnlinkCloud}
+        onResetAll={handleResetAll}
       />
 
       <main className="mx-auto max-w-7xl px-4 py-6">

@@ -1,7 +1,7 @@
 import React, { useState, useRef, useEffect } from 'react';
 import {
   Terminal, Building2, Rocket, Bug, Map, Zap, Search,
-  Sun, Moon, Cloud, Download, Upload, FolderSync, KeyRound, Save, Flame, Award, Unlink
+  Sun, Moon, Cloud, Download, Upload, FolderSync, KeyRound, Save, Flame, Award, Unlink, RotateCcw
 } from 'lucide-react';
 import pkg from '../../package.json';
 
@@ -29,9 +29,11 @@ export function TopNav({
   onOpenModal,
   onOpenPalette,
   onConnectSyncCode,
-  onUnlinkCloud
+  onUnlinkCloud,
+  onResetAll
 }) {
   const [menuOpen, setMenuOpen] = useState(false);
+  const [confirmReset, setConfirmReset] = useState(false);
   const [codeDraft, setCodeDraft] = useState(state.syncCode || '');
   const menuRef = useRef(null);
   const fileInputRef = useRef(null);
@@ -152,7 +154,7 @@ export function TopNav({
           <div className="relative" ref={menuRef}>
             <button
               type="button"
-              onClick={() => setMenuOpen((v) => !v)}
+              onClick={() => { setMenuOpen((v) => !v); setConfirmReset(false); }}
               className={`flex items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-xs font-medium cursor-pointer ${
                 state.syncCode
                   ? 'border-emerald-500/40 bg-emerald-500/10 text-emerald-500'
@@ -247,6 +249,38 @@ export function TopNav({
                 >
                   <KeyRound className="h-3.5 w-3.5 text-emerald-400" /> Restore From TC4X Code
                 </button>
+                <div className="my-1 border-t border-zinc-200 dark:border-zinc-800" />
+                {!confirmReset ? (
+                  <button
+                    type="button"
+                    onClick={() => setConfirmReset(true)}
+                    className="flex w-full items-center gap-2 rounded-lg px-2.5 py-2 text-left text-xs text-rose-500 hover:bg-rose-500/10 cursor-pointer"
+                  >
+                    <RotateCcw className="h-3.5 w-3.5" /> Reset All Progress
+                  </button>
+                ) : (
+                  <div className="rounded-lg bg-rose-500/10 p-2 space-y-1.5">
+                    <div className="text-[11px] font-medium text-rose-500">
+                      Reset XP, drafts &amp; checklists locally?
+                    </div>
+                    <div className="flex gap-1.5">
+                      <button
+                        type="button"
+                        onClick={() => { onResetAll(); setConfirmReset(false); setMenuOpen(false); }}
+                        className="flex-1 rounded-md bg-rose-500 px-2 py-1 text-[11px] font-semibold text-white hover:bg-rose-400 cursor-pointer"
+                      >
+                        Confirm Reset
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setConfirmReset(false)}
+                        className="rounded-md border border-zinc-300 px-2 py-1 text-[11px] text-zinc-600 dark:border-zinc-700 dark:text-zinc-300 cursor-pointer"
+                      >
+                        Cancel
+                      </button>
+                    </div>
+                  </div>
+                )}
               </div>
             )}
             <input

@@ -2,11 +2,13 @@ import React, { useState, useMemo } from 'react';
 import {
   Search, CheckCircle2, Circle, Sparkles, ChevronLeft, ChevronRight,
   Play, Lightbulb, Copy, RotateCcw, Eye, EyeOff, Layers, Focus,
-  Check, AlertTriangle, Code2, SlidersHorizontal, MessageSquare, Briefcase, Share2, Terminal
+  Check, AlertTriangle, Code2, SlidersHorizontal, MessageSquare, Briefcase, Share2
 } from 'lucide-react';
 import { RichText } from './RichText.jsx';
 import { AclSimulator } from './AclSimulator.jsx';
-import { runDiagnosticWithAst, applyDailyStreak, simulateServiceNowOutput } from '../utils/persistence.js';
+import { CodeEditor } from './CodeEditor.jsx';
+import { RuntimePreviewBox } from './RuntimePreviewBox.jsx';
+import { runDiagnosticWithAst, applyDailyStreak } from '../utils/persistence.js';
 
 const PHASES = [
   { id: 'all', label: 'All Phases' },
@@ -578,12 +580,12 @@ export function LabsView({ labs, state, updateState, onToast }) {
                   <div><strong className="text-sky-500">Ticket: </strong><RichText text={activeLab.codeLab.ticket} /></div>
                   <div className="text-zinc-500 dark:text-zinc-400"><strong>Goal: </strong><RichText text={activeLab.codeLab.task} /></div>
                 </div>
-                <textarea
+                <CodeEditor
                   value={getCurrentCode()}
-                  onChange={(e) => setCurrentCode(e.target.value)}
-                  spellCheck={false}
+                  onChange={setCurrentCode}
                   rows={12}
-                  className="w-full rounded-xl border border-zinc-800 bg-zinc-950 p-4 font-mono text-xs leading-relaxed text-zinc-100 focus:border-sky-500 focus:outline-none"
+                  accent="sky"
+                  ariaLabel="Lab ServiceNow JavaScript Editor"
                 />
                 <div className="flex flex-wrap items-center gap-2">
                   <button
@@ -653,50 +655,7 @@ export function LabsView({ labs, state, updateState, onToast }) {
                         <div className="flex items-center gap-1.5 font-semibold">
                           <CheckCircle2 className="h-4 w-4" /> Passed all ServiceNow best-practice checks with zero traps!
                         </div>
-                        {(() => {
-                          const sim = simulateServiceNowOutput(getCurrentCode());
-                          const hasAny =
-                            sim.banners.length || sim.fieldChanges.length || sim.serverLogs.length || sim.dbActions.length;
-                          if (!hasAny) return null;
-                          return (
-                            <div className="rounded-lg border border-zinc-800 bg-zinc-950 p-3 text-zinc-200 space-y-2">
-                              <div className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-sky-400">
-                                <Terminal className="h-3.5 w-3.5" /> Simulated ServiceNow Runtime Preview
-                              </div>
-                              {sim.banners.map((b, i) => (
-                                <div
-                                  key={i}
-                                  className={`rounded px-2.5 py-1.5 text-[11px] font-medium ${
-                                    b.kind === 'error'
-                                      ? 'bg-rose-500/20 text-rose-300 border border-rose-500/30'
-                                      : b.kind === 'warn'
-                                        ? 'bg-amber-500/20 text-amber-300 border border-amber-500/30'
-                                        : 'bg-sky-500/20 text-sky-300 border border-sky-500/30'
-                                  }`}
-                                >
-                                  {b.text}
-                                </div>
-                              ))}
-                              {sim.fieldChanges.length > 0 && (
-                                <div className="text-[11px] text-emerald-300 font-mono">
-                                  UI Form State: {sim.fieldChanges.join(' • ')}
-                                </div>
-                              )}
-                              {sim.serverLogs.length > 0 && (
-                                <div className="text-[11px] text-amber-300 font-mono space-y-0.5">
-                                  {sim.serverLogs.map((l, i) => (
-                                    <div key={i}>{l}</div>
-                                  ))}
-                                </div>
-                              )}
-                              {sim.dbActions.length > 0 && (
-                                <div className="text-[11px] text-zinc-300">
-                                  Execution Trace: {sim.dbActions.join(' → ')}
-                                </div>
-                              )}
-                            </div>
-                          );
-                        })()}
+                        <RuntimePreviewBox code={getCurrentCode()} />
                       </div>
                     ) : (
                       <>
