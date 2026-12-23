@@ -1,0 +1,31 @@
+# Loki Verse — Free ServiceNow Learning & Hands-On Training Studio
+
+> URL: https://lokiverse.pages.dev/
+> Cost: $0 (100% Free, No Login Required, Offline PWA + Optional Cross-Device Cloud Sync)
+
+Loki Verse is an interactive, ADHD-friendly ServiceNow learning and hands-on training platform designed to take learners from an empty ServiceNow instance (Day 0) to Year 5+ Senior Architect / Production Engineer level.
+
+## Who It Is For
+- Beginners starting ServiceNow Administration (CSA) from zero
+- Developers learning ServiceNow Application Development (CAD) and JavaScript APIs
+- ADHD / visual learners who learn best through bite-sized steps, real-world company scenarios, and instant mistake diagnostics ("Where am I going wrong?")
+- Working admins/developers preparing for interviews or troubleshooting production incidents
+
+## Core Interactive Features
+- **51 Hands-On Labs (`Labs`)**: Covers Platform Setup, Branding, Lists & Filters, Users/Groups/Roles, Tables & Dictionary Overrides, Update Sets, Import Sets & Transform Maps, Incident/Problem/Change Lifecycles, SLA/OLA/UC, Service Catalog, Record Producers, Order Guides, UI Policies, Data Policies, Reference Qualifiers, Dependent Fields, ACLs, Scoped Apps, Reports & Dashboards, Flow Designer, JavaScript Basics, Client Scripts (`onLoad`, `onChange`, `onSubmit`, `onCellEdit`, `g_user`), Server Scripts (`GlideRecord`, `GlideAggregate`, `GlideDateTime`, `gs`), Background & Fix Scripts, Business Rules (`Before`, `After`, `Display + g_scratchpad`, `Async`), `GlideAjax` + Script Includes, Scheduled Jobs, Email Notifications, UI Actions, and Year 5+ Performance/Security Ops.
+- **42 Production Debug Scenarios (`Debug`)**: Realistic broken tickets (`current.update()` infinite loops, synchronous `GlideRecord` in Client Scripts, missing `isLoading` guards, ACL `table.none` vs `table.*` traps, `g_scratchpad` mismatches) with progressive clues and Before/After traces.
+- **ACL & Save-Order Simulators (`Cheat & Quiz`)**: Visual `table.none` vs `table.*` vs `table.field` ACL evaluator and ServiceNow 10-step save/execution order simulator.
+- **AST JavaScript Diagnostics (`acorn`)**: Catches real JS syntax typos and ServiceNow anti-patterns directly in the browser.
+- **12 Rapid Micro-Drills & 26-Question CSA/CAD Confidence Quiz**.
+- **Day 0 -> Year 5+ Company Build Story & End-to-End Capstone**.
+- **Dual Curriculum Roadmap**: Maps Classes D1-D56 alongside LLM Modules M1-M27.
+
+## Best-Practice Philosophy ("Smart Way First")
+Every scenario teaches ServiceNow's real-world hierarchy:
+1. Configuration / No-Code First (UI Policies, Data Policies, Dictionary Overrides, Flow Designer, Reference Qualifiers)
+2. Client Scripts Second (browser UX only, never security)
+3. Server Scripts & Business Rules Last (data integrity, related records, integrations)
+
+## Access & Privacy
+- Completely free (`$0`), no account or login wall.
+- Progress saves automatically in browser `localStorage`, optional local folder JSON backup, or optional zero-login Sync Code via Cloudflare KV.

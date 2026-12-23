@@ -1,0 +1,12 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "lokiverse",
+  "compatibility_date": "2026-12-16",
+  "pages_build_output_dir": "dist/client",
+  "kv_namespaces": [
+    {
+      "binding": "LOKI_SYNC_KV",
+      "id": "52fc10fe305d45f1a04618c54f402c10"
+    }
+  ]
+}

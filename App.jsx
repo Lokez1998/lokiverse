@@ -1,0 +1,330 @@
+import React, { useState, useEffect, useCallback, lazy, Suspense } from 'react';
+import {
+  ALL_LABS,
+  COMPANY_STORY,
+  DEBUG_SCENARIOS,
+  CAPSTONE_DATA,
+  ROADMAP_DATA,
+  CHEATSHEET_DATA,
+  QUIZ_DATA,
+  MICRO_DRILLS
+} from './data/index.js';
+import {
+  loadInitialState,
+  saveLocalState,
+  connectLocalFolder,
+  isFolderConnected,
+  encodeTC4X,
+  decodeTC4X,
+  downloadJsonBackup,
+  mergeWithDefaults,
+  mergeCloudStates,
+  pullFromCloud,
+  pushToCloud,
+  scheduleCloudSync
+} from './utils/persistence.js';
+import { TopNav } from './components/TopNav.jsx';
+import { LabsView } from './components/LabsView.jsx';
+
+const StoryView = lazy(() => import('./components/StoryView.jsx').then((m) => ({ default: m.StoryView })));
+const CapstoneView = lazy(() => import('./components/CapstoneView.jsx').then((m) => ({ default: m.CapstoneView })));
+const DebugView = lazy(() => import('./components/DebugView.jsx').then((m) => ({ default: m.DebugView })));
+const RoadmapView = lazy(() => import('./components/RoadmapView.jsx').then((m) => ({ default: m.RoadmapView })));
+const CheatsheetView = lazy(() => import('./components/CheatsheetView.jsx').then((m) => ({ default: m.CheatsheetView })));
+const BackupModal = lazy(() => import('./components/BackupModal.jsx').then((m) => ({ default: m.BackupModal })));
+const CommandPalette = lazy(() => import('./components/CommandPalette.jsx').then((m) => ({ default: m.CommandPalette })));
+
+function TabFallback() {
+  return (
+    <div className="rounded-2xl border border-zinc-200 bg-white p-10 text-center text-xs text-zinc-400 dark:border-zinc-800 dark:bg-zinc-900/60">
+      Loading module...
+    </div>
+  );
+}
+
+export default function App() {
+  const [state, setState] = useState(() => loadInitialState());
+  const [toastMsg, setToastMsg] = useState('');
+  const [modalState, setModalState] = useState({ open: false, mode: 'export' });
+  const [paletteOpen, setPaletteOpen] = useState(false);
+  const [folderLinked, setFolderLinked] = useState(false);
+  const [cloudStatus, setCloudStatus] = useState('');
+
+  const showToast = useCallback((msg) => {
+    setToastMsg(msg);
+  }, []);
+
+  useEffect(() => {
+    if (!toastMsg) return undefined;
+    const t = setTimeout(() => setToastMsg(''), 2600);
+    return () => clearTimeout(t);
+  }, [toastMsg]);
+
+  useEffect(() => {
+    const htmlEl = document.documentElement;
+    if (state.theme === 'light') {
+      htmlEl.classList.remove('dark');
+    } else {
+      htmlEl.classList.add('dark');
+    }
+  }, [state.theme]);
+
+  useEffect(() => {
+    function onKeyDown(e) {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        setPaletteOpen((v) => !v);
+      }
+    }
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, []);
+
+  // Auto-pull latest cloud state on startup if a Sync Code is linked
+  useEffect(() => {
+    const code = (state.syncCode || '').trim();
+    if (!code) return;
+    pullFromCloud(code)
+      .then((res) => {
+        if (res.found && res.state) {
+          setState((curr) => {
+            const combined = mergeCloudStates({ ...curr, syncCode: code }, { ...res.state, syncCode: code });
+            return saveLocalState(combined, false);
+          });
+          setCloudStatus('Synced');
+        } else {
+          setCloudStatus('Linked');
+        }
+      })
+      .catch(() => setCloudStatus('Offline'));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  const updateState = useCallback((updater, syncFolder = true) => {
+    setState((prev) => {
+      const nextRaw = typeof updater === 'function' ? updater(prev) : updater;
+      const saved = saveLocalState(nextRaw, syncFolder);
+      if (saved.syncCode) {
+        setCloudStatus('Pending...');
+        scheduleCloudSync(
+          saved,
+          (ts) => {
+            setCloudStatus('Synced');
+            setState((curr) => saveLocalState({ ...curr, cloudSyncedAt: ts }, false));
+          },
+          () => setCloudStatus('Offline')
+        );
+      }
+      return saved;
+    });
+  }, []);
+
+  function jumpToLab(labId) {
+    updateState((prev) => ({
+      ...prev,
+      activeView: 'labs',
+      activePhase: 'all',
+      activeLabId: labId,
+      activeStep: 0
+    }), false);
+  }
+
+  function jumpToBug(bugId) {
+    updateState((prev) => ({
+      ...prev,
+      activeView: 'debug',
+      debugDiffFilter: 'all',
+      debugRangeFilter: 'all',
+      activeDebugId: bugId
+    }), false);
+  }
+
+  async function handleConnectSyncCode(rawCode) {
+    const code = (rawCode || '').trim();
+    if (!/^[a-zA-Z0-9_-]{4,32}$/.test(code)) {
+      showToast('Sync Code must be 4-32 letters, numbers, - or _.');
+      return;
+    }
+    try {
+      setCloudStatus('Syncing...');
+      const pulled = await pullFromCloud(code);
+      if (pulled.found && pulled.state) {
+        const combined = mergeCloudStates({ ...state, syncCode: code }, { ...pulled.state, syncCode: code });
+        const syncedAt = await pushToCloud(code, combined);
+        const saved = saveLocalState({ ...combined, cloudSyncedAt: syncedAt || combined.cloudSyncedAt }, true);
+        setState(saved);
+        setCloudStatus('Synced');
+        showToast(`Merged & synced progress for "${code}"!`);
+      } else {
+        const withCode = saveLocalState({ ...state, syncCode: code }, true);
+        await pushToCloud(code, withCode);
+        setState(withCode);
+        setCloudStatus('Synced');
+        showToast(`Created cloud sync profile "${code}"!`);
+      }
+    } catch (err) {
+      setCloudStatus('Error');
+      showToast(err.message);
+    }
+  }
+
+  function handleUnlinkCloud() {
+    setState((prev) => saveLocalState({ ...prev, syncCode: '', cloudSyncedAt: '' }, true));
+    setCloudStatus('');
+    showToast('Cloud sync unlinked; keeping local browser save.');
+  }
+
+  async function handleConnectFolder() {
+    try {
+      const res = await connectLocalFolder(state);
+      setFolderLinked(isFolderConnected());
+      if (res.loadedExisting) {
+        setState(saveLocalState(res.loaded, false));
+        showToast('Loaded progress from connected local folder!');
+      } else {
+        showToast('Connected local folder (lokiverse-servicenow-progress.json).');
+      }
+    } catch (err) {
+      showToast(err.message);
+    }
+  }
+
+  async function handleLoadJsonFile(file) {
+    try {
+      const txt = await file.text();
+      const merged = mergeWithDefaults(JSON.parse(txt));
+      setState(saveLocalState(merged, true));
+      showToast(`Loaded progress from ${file.name}`);
+    } catch (err) {
+      showToast(`Invalid JSON: ${err.message}`);
+    }
+  }
+
+  function handleApplyTC4X(raw) {
+    try {
+      const merged = decodeTC4X(raw);
+      setState(saveLocalState(merged, true));
+      setModalState({ open: false, mode: 'export' });
+      showToast('Backup restored cleanly!');
+    } catch (err) {
+      showToast(`Invalid backup: ${err.message}`);
+    }
+  }
+
+  return (
+    <div className="min-h-screen bg-zinc-50 text-zinc-900 dark:bg-zinc-950 dark:text-zinc-100">
+      <TopNav
+        state={state}
+        totalLabs={ALL_LABS.length}
+        totalBugs={DEBUG_SCENARIOS.length}
+        folderConnected={folderLinked}
+        cloudStatus={cloudStatus}
+        onSwitchView={(v) => updateState((p) => ({ ...p, activeView: v }), false)}
+        onToggleTheme={() =>
+          updateState((p) => ({ ...p, theme: p.theme === 'dark' ? 'light' : 'dark' }))
+        }
+        onSaveNow={() => {
+          setState((prev) => saveLocalState(prev, true));
+          showToast('Checkpoint saved!');
+        }}
+        onConnectFolder={handleConnectFolder}
+        onDownloadJson={() => {
+          downloadJsonBackup(state);
+          showToast('Downloaded lokiverse-servicenow-progress.json');
+        }}
+        onLoadJsonFile={handleLoadJsonFile}
+        onOpenModal={(mode) => setModalState({ open: true, mode })}
+        onOpenPalette={() => setPaletteOpen(true)}
+        onConnectSyncCode={handleConnectSyncCode}
+        onUnlinkCloud={handleUnlinkCloud}
+      />
+
+      <main className="mx-auto max-w-7xl px-4 py-6">
+        {state.activeView === 'labs' && (
+          <LabsView
+            labs={ALL_LABS}
+            state={state}
+            updateState={updateState}
+            onToast={showToast}
+          />
+        )}
+        <Suspense fallback={<TabFallback />}>
+          {state.activeView === 'story' && (
+            <StoryView
+              story={COMPANY_STORY}
+              state={state}
+              onJumpLab={jumpToLab}
+              onJumpBug={jumpToBug}
+              onToast={showToast}
+            />
+          )}
+          {state.activeView === 'capstone' && (
+            <CapstoneView
+              capstone={CAPSTONE_DATA}
+              state={state}
+              updateState={updateState}
+              onJumpLab={jumpToLab}
+              onToast={showToast}
+            />
+          )}
+          {state.activeView === 'debug' && (
+            <DebugView
+              bugs={DEBUG_SCENARIOS}
+              state={state}
+              updateState={updateState}
+              onToast={showToast}
+            />
+          )}
+          {state.activeView === 'roadmap' && (
+            <RoadmapView
+              roadmap={ROADMAP_DATA}
+              state={state}
+              onJumpLab={jumpToLab}
+              onJumpBug={jumpToBug}
+            />
+          )}
+          {state.activeView === 'cheatsheet' && (
+            <CheatsheetView
+              cheatsheet={CHEATSHEET_DATA}
+              quiz={QUIZ_DATA}
+              drills={MICRO_DRILLS}
+              state={state}
+              updateState={updateState}
+              onToast={showToast}
+            />
+          )}
+        </Suspense>
+      </main>
+
+      <Suspense fallback={null}>
+        <BackupModal
+          open={modalState.open}
+          mode={modalState.mode}
+          initialCode={modalState.open && modalState.mode === 'export' ? encodeTC4X(state) : ''}
+          onClose={() => setModalState({ open: false, mode: 'export' })}
+          onApply={handleApplyTC4X}
+        />
+        <CommandPalette
+          open={paletteOpen}
+          labs={ALL_LABS}
+          bugs={DEBUG_SCENARIOS}
+          drills={MICRO_DRILLS}
+          onClose={() => setPaletteOpen(false)}
+          onJumpLab={jumpToLab}
+          onJumpBug={jumpToBug}
+          onJumpView={(v, sub) => updateState((p) => ({
+            ...p,
+            activeView: v,
+            ...(sub && v === 'cheatsheet' ? { cheatSubTab: sub } : {})
+          }), false)}
+        />
+      </Suspense>
+
+      {toastMsg && (
+        <div className="fixed bottom-5 right-5 z-50 rounded-xl border border-emerald-500/40 bg-zinc-900 px-4 py-2.5 text-xs font-medium text-emerald-300 shadow-2xl">
+          {toastMsg}
+        </div>
+      )}
+    </div>
+  );
+}

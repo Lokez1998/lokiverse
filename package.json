@@ -1,0 +1,26 @@
+{
+  "name": "lokiverse",
+  "private": true,
+  "version": "2.2.6",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "npm run build && wrangler pages dev",
+    "predeploy": "npm.cmd version patch --no-git-tag-version",
+    "deploy": "npm run build && wrangler pages deploy dist/client --project-name lokiverse"
+  },
+  "dependencies": {
+    "acorn": "^8.19.2",
+    "lucide-react": "^0.468.0",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1"
+  },
+  "devDependencies": {
+    "@cloudflare/vite-plugin": "^1.72.1",
+    "@tailwindcss/vite": "^4.0.0",
+    "@vitejs/plugin-react": "^4.3.4",
+    "vite": "^6.0.5",
+    "wrangler": "^4.176.0"
+  }
+}

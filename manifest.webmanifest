@@ -1,0 +1,17 @@
+{
+  "name": "Loki Verse",
+  "short_name": "Loki Verse",
+  "description": "Zero-cost interactive ServiceNow learning studio covering D1–D56, LLM M1–M27, 5-Year Senior Ops, and 42 Production Debug Bugs.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#09090b",
+  "theme_color": "#09090b",
+  "icons": [
+    {
+      "src": "/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
