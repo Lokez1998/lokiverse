@@ -2,11 +2,11 @@ import React, { useState, useMemo } from 'react';
 import {
   Search, CheckCircle2, Circle, Sparkles, ChevronLeft, ChevronRight,
   Play, Lightbulb, Copy, RotateCcw, Eye, EyeOff, Layers, Focus,
-  Check, AlertTriangle, Code2, SlidersHorizontal, MessageSquare, Briefcase
+  Check, AlertTriangle, Code2, SlidersHorizontal, MessageSquare, Briefcase, Share2, Terminal
 } from 'lucide-react';
 import { RichText } from './RichText.jsx';
 import { AclSimulator } from './AclSimulator.jsx';
-import { runDiagnosticWithAst, applyDailyStreak } from '../utils/persistence.js';
+import { runDiagnosticWithAst, applyDailyStreak, simulateServiceNowOutput } from '../utils/persistence.js';
 
 const PHASES = [
   { id: 'all', label: 'All Phases' },
@@ -325,6 +325,19 @@ export function LabsView({ labs, state, updateState, onToast }) {
             <div className="flex items-center gap-2">
               <button
                 type="button"
+                onClick={() => {
+                  const shareUrl = `${window.location.origin}/?lab=${encodeURIComponent(activeLab.id)}`;
+                  navigator.clipboard?.writeText(shareUrl);
+                  onToast(`Copied link to ${activeLab.id}`);
+                }}
+                className="flex items-center gap-1 rounded-lg border border-zinc-200 px-2.5 py-1.5 text-xs font-medium text-zinc-600 hover:border-sky-400 dark:border-zinc-700 dark:text-zinc-300 cursor-pointer"
+                title="Copy direct share link to this lab"
+              >
+                <Share2 className="h-3.5 w-3.5 text-sky-400" />
+                <span className="hidden sm:inline">Share</span>
+              </button>
+              <button
+                type="button"
                 onClick={() => updateState((prev) => ({ ...prev, focusMode: !focusMode }))}
                 className="flex items-center gap-1.5 rounded-lg border border-zinc-200 px-2.5 py-1.5 text-xs font-medium text-zinc-600 hover:border-sky-400 dark:border-zinc-700 dark:text-zinc-300 cursor-pointer"
                 title="Switch between 1-Step Focus Mode and All Cards"
@@ -636,8 +649,54 @@ export function LabsView({ labs, state, updateState, onToast }) {
                     }`}
                   >
                     {codeFeedback[activeLab.id].ok ? (
-                      <div className="flex items-center gap-1.5 font-semibold">
-                        <CheckCircle2 className="h-4 w-4" /> Passed all ServiceNow best-practice checks with zero traps!
+                      <div className="space-y-2.5">
+                        <div className="flex items-center gap-1.5 font-semibold">
+                          <CheckCircle2 className="h-4 w-4" /> Passed all ServiceNow best-practice checks with zero traps!
+                        </div>
+                        {(() => {
+                          const sim = simulateServiceNowOutput(getCurrentCode());
+                          const hasAny =
+                            sim.banners.length || sim.fieldChanges.length || sim.serverLogs.length || sim.dbActions.length;
+                          if (!hasAny) return null;
+                          return (
+                            <div className="rounded-lg border border-zinc-800 bg-zinc-950 p-3 text-zinc-200 space-y-2">
+                              <div className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-sky-400">
+                                <Terminal className="h-3.5 w-3.5" /> Simulated ServiceNow Runtime Preview
+                              </div>
+                              {sim.banners.map((b, i) => (
+                                <div
+                                  key={i}
+                                  className={`rounded px-2.5 py-1.5 text-[11px] font-medium ${
+                                    b.kind === 'error'
+                                      ? 'bg-rose-500/20 text-rose-300 border border-rose-500/30'
+                                      : b.kind === 'warn'
+                                        ? 'bg-amber-500/20 text-amber-300 border border-amber-500/30'
+                                        : 'bg-sky-500/20 text-sky-300 border border-sky-500/30'
+                                  }`}
+                                >
+                                  {b.text}
+                                </div>
+                              ))}
+                              {sim.fieldChanges.length > 0 && (
+                                <div className="text-[11px] text-emerald-300 font-mono">
+                                  UI Form State: {sim.fieldChanges.join(' • ')}
+                                </div>
+                              )}
+                              {sim.serverLogs.length > 0 && (
+                                <div className="text-[11px] text-amber-300 font-mono space-y-0.5">
+                                  {sim.serverLogs.map((l, i) => (
+                                    <div key={i}>{l}</div>
+                                  ))}
+                                </div>
+                              )}
+                              {sim.dbActions.length > 0 && (
+                                <div className="text-[11px] text-zinc-300">
+                                  Execution Trace: {sim.dbActions.join(' → ')}
+                                </div>
+                              )}
+                            </div>
+                          );
+                        })()}
                       </div>
                     ) : (
                       <>

@@ -368,3 +368,81 @@ export async function runDiagnosticWithAst(code, checks = [], antiPatterns = [])
     missing: base.missing
   };
 }
+
+/**
+ * Produces a safe static mock execution trace showing how ServiceNow reacts on screen/server.
+ */
+export function simulateServiceNowOutput(code = '') {
+  const banners = [];
+  const fieldChanges = [];
+  const serverLogs = [];
+  const dbActions = [];
+  let aborted = false;
+
+  const extractMatches = (regex) => {
+    const out = [];
+    let m;
+    while ((m = regex.exec(code)) !== null) {
+      out.push(m.slice(1));
+    }
+    return out;
+  };
+
+  for (const [msg] of extractMatches(/g_form\.addErrorMessage\s*\(\s*(['"`])([\s\S]*?)\1/g).map((x) => [x[1]])) {
+    banners.push({ kind: 'error', text: msg });
+  }
+  for (const [msg] of extractMatches(/gs\.addErrorMessage\s*\(\s*(['"`])([\s\S]*?)\1/g).map((x) => [x[1]])) {
+    banners.push({ kind: 'error', text: msg });
+  }
+  for (const [msg] of extractMatches(/g_form\.addInfoMessage\s*\(\s*(['"`])([\s\S]*?)\1/g).map((x) => [x[1]])) {
+    banners.push({ kind: 'info', text: msg });
+  }
+  for (const [msg] of extractMatches(/gs\.addInfoMessage\s*\(\s*(['"`])([\s\S]*?)\1/g).map((x) => [x[1]])) {
+    banners.push({ kind: 'info', text: msg });
+  }
+  for (const [msg] of extractMatches(/\balert\s*\(\s*(['"`])([\s\S]*?)\1/g).map((x) => [x[1]])) {
+    banners.push({ kind: 'warn', text: `Browser Alert: ${msg}` });
+  }
+
+  for (const [fld, val] of extractMatches(/g_form\.setMandatory\s*\(\s*['"]([^'"]+)['"]\s*,\s*(true|false)/g)) {
+    fieldChanges.push(`${fld} -> Mandatory = ${val}`);
+  }
+  for (const [fld, val] of extractMatches(/g_form\.setReadOnly\s*\(\s*['"]([^'"]+)['"]\s*,\s*(true|false)/g)) {
+    fieldChanges.push(`${fld} -> ReadOnly = ${val}`);
+  }
+  for (const [fld, val] of extractMatches(/g_form\.setVisible\s*\(\s*['"]([^'"]+)['"]\s*,\s*(true|false)/g)) {
+    fieldChanges.push(`${fld} -> Visible = ${val}`);
+  }
+  for (const [fld, raw] of extractMatches(/g_form\.setValue\s*\(\s*['"]([^'"]+)['"]\s*,\s*([^)]+)\)/g)) {
+    fieldChanges.push(`${fld} <- ${raw.trim()}`);
+  }
+
+  for (const [level, raw] of extractMatches(/gs\.(info|warn|error|print)\s*\(([^)]+)\)/g)) {
+    serverLogs.push(`[gs.${level}] ${raw.trim()}`);
+  }
+
+  if (/setAbortAction\s*\(\s*true\s*\)|return\s+false\b|callback\s*\(\s*false\s*\)/.test(code)) {
+    aborted = true;
+    dbActions.push('Transaction blocked before database write');
+  }
+  if (/new\s+GlideRecord\s*\(\s*['"]([^'"]+)['"]/.test(code)) {
+    const tbl = code.match(/new\s+GlideRecord\s*\(\s*['"]([^'"]+)['"]/)?.[1];
+    dbActions.push(`GlideRecord query on table "${tbl}"`);
+  }
+  if (/new\s+GlideAggregate\s*\(\s*['"]([^'"]+)['"]/.test(code)) {
+    const tbl = code.match(/new\s+GlideAggregate\s*\(\s*['"]([^'"]+)['"]/)?.[1];
+    dbActions.push(`GlideAggregate fast count on "${tbl}"`);
+  }
+  if (/new\s+GlideAjax\s*\(\s*['"]([^'"]+)['"]/.test(code)) {
+    const si = code.match(/new\s+GlideAjax\s*\(\s*['"]([^'"]+)['"]/)?.[1];
+    dbActions.push(`Async GlideAjax call -> Script Include "${si}"`);
+  }
+  if (/g_scratchpad\.([a-zA-Z0-9_]+)/.test(code)) {
+    const prop = code.match(/g_scratchpad\.([a-zA-Z0-9_]+)/)?.[1];
+    dbActions.push(`Shared via g_scratchpad.${prop}`);
+  }
+  if (/\.update\s*\(\s*\)/.test(code)) dbActions.push('Persisted record update (.update())');
+  if (/\.insert\s*\(\s*\)/.test(code)) dbActions.push('Inserted new record (.insert())');
+
+  return { banners, fieldChanges, serverLogs, dbActions, aborted };
+}

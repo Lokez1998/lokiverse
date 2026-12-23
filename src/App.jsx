@@ -42,8 +42,32 @@ function TabFallback() {
   );
 }
 
+function loadStateWithDeepLink() {
+  const base = loadInitialState();
+  try {
+    const params = new URLSearchParams(window.location.search);
+    const labParam = params.get('lab');
+    const bugParam = params.get('bug');
+    const viewParam = params.get('view');
+    if (labParam) {
+      const found = ALL_LABS.find((l) => l.id.toLowerCase() === labParam.toLowerCase());
+      if (found) return { ...base, activeView: 'labs', activeLabId: found.id, activeStep: 0 };
+    }
+    if (bugParam) {
+      const found = DEBUG_SCENARIOS.find((b) => b.id.toLowerCase() === bugParam.toLowerCase());
+      if (found) return { ...base, activeView: 'debug', activeDebugId: found.id };
+    }
+    if (viewParam && ['labs', 'story', 'capstone', 'debug', 'roadmap', 'cheatsheet'].includes(viewParam)) {
+      return { ...base, activeView: viewParam };
+    }
+  } catch {
+    // Ignore malformed search params
+  }
+  return base;
+}
+
 export default function App() {
-  const [state, setState] = useState(() => loadInitialState());
+  const [state, setState] = useState(() => loadStateWithDeepLink());
   const [toastMsg, setToastMsg] = useState('');
   const [modalState, setModalState] = useState({ open: false, mode: 'export' });
   const [paletteOpen, setPaletteOpen] = useState(false);
@@ -295,6 +319,33 @@ export default function App() {
           )}
         </Suspense>
       </main>
+
+      <footer className="mx-auto max-w-7xl border-t border-zinc-200/70 px-4 py-5 text-[11px] text-zinc-500 dark:border-zinc-800/70 dark:text-zinc-400">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <span>Loki Verse • $0 Free ServiceNow Learning Studio</span>
+          <div className="flex items-center gap-4">
+            <a
+              href="https://github.com/Lokez1998/lokiverse"
+              target="_blank"
+              rel="noreferrer"
+              className="hover:text-sky-500 transition-colors"
+            >
+              GitHub
+            </a>
+            <a
+              href="https://www.reddit.com/r/servicenow/s/rRsQPzBvoH"
+              target="_blank"
+              rel="noreferrer"
+              className="hover:text-sky-500 transition-colors"
+            >
+              r/servicenow
+            </a>
+            <a href="/llms.txt" className="hover:text-sky-500 transition-colors">
+              llms.txt
+            </a>
+          </div>
+        </div>
+      </footer>
 
       <Suspense fallback={null}>
         <BackupModal

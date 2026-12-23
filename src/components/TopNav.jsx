@@ -131,11 +131,19 @@ export function TopNav({
             </span>
           </div>
 
+          <div className="flex lg:hidden items-center gap-1.5 rounded-lg border border-zinc-200 bg-zinc-50 px-2 py-1 text-[11px] dark:border-zinc-800 dark:bg-zinc-900/70">
+            <span className="font-semibold text-sky-600 dark:text-sky-400">{state.xp}</span>
+            <span className="flex items-center gap-0.5 text-amber-500 font-medium">
+              <Flame className="h-3 w-3" /> {state.streak || 1}d
+            </span>
+          </div>
+
           <button
             type="button"
             onClick={onOpenPalette}
-            className="hidden sm:flex items-center gap-1.5 rounded-lg border border-zinc-200 bg-white px-2.5 py-1.5 text-xs text-zinc-500 hover:border-sky-400 hover:text-zinc-800 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-100 cursor-pointer"
+            className="flex items-center gap-1.5 rounded-lg border border-zinc-200 bg-white px-2.5 py-1.5 text-xs text-zinc-500 hover:border-sky-400 hover:text-zinc-800 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-100 cursor-pointer"
             title="Quick Search Labs, Bugs & Drills (Ctrl+K)"
+            aria-label="Quick Search"
           >
             <Search className="h-3.5 w-3.5 text-sky-400" />
             <span className="hidden md:inline text-[11px]">Ctrl+K</span>
