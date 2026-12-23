@@ -121,7 +121,11 @@ async function run() {
     };
 
     await cdp('Runtime.enable');
-    await new Promise((r) => setTimeout(r, 700));
+    for (let i = 0; i < 35; i++) {
+      const ready = await evalJS(`Array.from(document.querySelectorAll('main button')).some(b => b.textContent.includes('Index ('))`);
+      if (ready) break;
+      await new Promise((r) => setTimeout(r, 150));
+    }
 
     const tabs = await evalJS(`Array.from(document.querySelectorAll('header nav button')).map(b => b.textContent)`);
 
