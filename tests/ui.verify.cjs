@@ -159,7 +159,7 @@ async function run() {
     await evalJS(`Array.from(document.querySelectorAll('header button')).find(b => b.textContent.includes('Ctrl+K')).click()`);
     await new Promise((r) => setTimeout(r, 350));
     const hasPalette = await evalJS(`!!document.querySelector('input[placeholder*="Jump to any Lab"]') && document.body.textContent.includes('51 Labs • 42 Bugs • 12 Drills')`);
-    const hasFooter = await evalJS(`!!document.querySelector('footer a[href*="github.com/Lokez1998/lokiverse"]') && !!document.querySelector('footer a[href*="reddit.com/r/servicenow"]')`);
+    const hasFooter = await evalJS(`!!document.querySelector('footer a[href*="github.com/Lokez1998/lokiverse"]') && !!document.querySelector('footer a[href*="reddit.com/r/servicenow"]') && document.querySelector('footer')?.textContent.includes('2026 Loki Verse')`);
 
     console.log('Tabs:', tabs, '| ConfigMini+URL:', hasConfigMiniAndUrl, '| Debug:', hasDebug, '| Sims:', hasSims, '| Drills:', hasDrills, '| Quiz:', hasQuiz, '| Palette:', hasPalette, '| Footer:', hasFooter, '| Errors:', errors.length);
     if (errors.length > 0 || !hasConfigMiniAndUrl || !hasDebug || !hasSims || !hasDrills || !hasQuiz || !hasPalette || !hasFooter) {

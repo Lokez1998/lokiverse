@@ -370,8 +370,16 @@ export default function App() {
 
       <footer className="mx-auto max-w-7xl border-t border-zinc-200/70 px-4 py-5 text-[11px] text-zinc-500 dark:border-zinc-800/70 dark:text-zinc-400">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <span>Loki Verse • $0 Free ServiceNow Learning Studio</span>
+          <span>&copy; 2026 Loki Verse (Lokez1998) • $0 Free ServiceNow Learning Studio</span>
           <div className="flex items-center gap-4">
+            <a
+              href="https://github.com/Lokez1998/lokiverse/blob/main/LICENSE"
+              target="_blank"
+              rel="noreferrer"
+              className="hover:text-sky-500 transition-colors"
+            >
+              MIT License
+            </a>
             <a
               href="https://github.com/Lokez1998/lokiverse"
               target="_blank"
