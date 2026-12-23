@@ -1,4 +1,4 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, startTransition } from 'react';
 import {
   Search, CheckCircle2, Circle, Sparkles, ChevronLeft, ChevronRight,
   Play, Lightbulb, Copy, RotateCcw, Eye, EyeOff, Layers, Focus,
@@ -73,8 +73,13 @@ export function LabsView({ labs, state, updateState, onToast }) {
   const codeMode = state.codeMode || 'guided';
 
   function selectLab(id) {
-    updateState((prev) => ({ ...prev, activeLabId: id, activeStep: 0 }));
+    startTransition(() => {
+      updateState((prev) => ({ ...prev, activeLabId: id, activeStep: 0 }));
+    });
     setBrowseOpen(false);
+    if (typeof window !== 'undefined' && window.scrollY > 40) {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
   }
 
   function handleQuickCheck(optIdx) {
@@ -401,11 +406,11 @@ export function LabsView({ labs, state, updateState, onToast }) {
                   <button
                     key={st.id}
                     type="button"
-                    onClick={() => updateState((prev) => ({ ...prev, activeStep: st.id }), false)}
-                    className={`flex items-center gap-2 rounded-md px-3 py-2 text-left text-xs font-medium transition-colors cursor-pointer ${
+                    onClick={() => startTransition(() => updateState((prev) => ({ ...prev, activeStep: st.id }), false))}
+                    className={`flex items-center gap-2 rounded-md px-3 py-2 text-left text-xs font-medium transition-all duration-200 ease-out active:scale-[0.98] cursor-pointer ${
                       active
-                        ? 'border border-sky-500/40 bg-sky-500/12 text-sky-600 dark:text-sky-300'
-                        : 'border border-zinc-200/80 text-zinc-500 hover:text-zinc-900 dark:border-zinc-800/80 dark:text-zinc-400 dark:hover:text-zinc-100'
+                        ? 'border border-sky-500/40 bg-sky-500/12 text-sky-600 dark:text-sky-300 shadow-2xs'
+                        : 'border border-zinc-200/80 text-zinc-500 hover:bg-zinc-50 hover:text-zinc-900 dark:border-zinc-800/80 dark:text-zinc-400 dark:hover:bg-zinc-900/50 dark:hover:text-zinc-100'
                     }`}
                   >
                     <Icon className="h-3.5 w-3.5 shrink-0 opacity-75" />
@@ -419,7 +424,7 @@ export function LabsView({ labs, state, updateState, onToast }) {
 
         {/* STEP 1: 80/20 + SMART WAY + QUICK CHECK */}
         {showStep(0) && (
-          <div className="space-y-7">
+          <div key={`${activeLab.id}-step0`} className="animate-tab-enter space-y-7">
             <div className="space-y-3">
               <div className="font-mono text-[11px] uppercase tracking-wider text-sky-500">
                 01 · The 80/20 Rule &amp; Simplest Path
@@ -502,7 +507,7 @@ export function LabsView({ labs, state, updateState, onToast }) {
 
         {/* STEP 2: SIMULATE */}
         {showStep(1) && (
-          <div className="space-y-5">
+          <div key={`${activeLab.id}-step1`} className="animate-tab-enter space-y-5">
             {activeLab.type === 'config' && activeLab.configScenario ? (
               <>
                 <div className="font-mono text-[11px] uppercase tracking-wider text-sky-500">
@@ -713,7 +718,7 @@ export function LabsView({ labs, state, updateState, onToast }) {
 
         {/* STEP 3: TEACH-BACK */}
         {showStep(2) && (
-          <div className="space-y-4">
+          <div key={`${activeLab.id}-step2`} className="animate-tab-enter space-y-4">
             <div className="font-mono text-[11px] uppercase tracking-wider text-indigo-400">
               03 · Teach-Back (Catch Your Own Gaps)
             </div>
@@ -766,7 +771,7 @@ export function LabsView({ labs, state, updateState, onToast }) {
 
         {/* STEP 4: INTERVIEW Q&A + 5-STEP PDI CHECKLIST */}
         {showStep(3) && (
-          <div className="space-y-6">
+          <div key={`${activeLab.id}-step3`} className="animate-tab-enter space-y-6">
             <div className="font-mono text-[11px] uppercase tracking-wider text-amber-500">
               04 · Interview Readiness &amp; PDI Execution
             </div>

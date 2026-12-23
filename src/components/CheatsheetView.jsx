@@ -1,4 +1,4 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, startTransition } from 'react';
 import { Zap, Search, RotateCcw, ChevronDown, CheckCircle2, Flame } from 'lucide-react';
 import { RichText } from './RichText.jsx';
 import { AclSimulator } from './AclSimulator.jsx';
@@ -62,11 +62,11 @@ export function CheatsheetView({ cheatsheet, quiz, drills = [], state, updateSta
             <button
               key={t.id}
               type="button"
-              onClick={() => updateState((p) => ({ ...p, cheatSubTab: t.id }), false)}
-              className={`rounded-md px-3 py-1.5 text-xs font-medium transition-colors cursor-pointer ${
+              onClick={() => startTransition(() => updateState((p) => ({ ...p, cheatSubTab: t.id }), false))}
+              className={`rounded-md px-3 py-1.5 text-xs font-medium transition-all duration-200 ease-out active:scale-[0.97] cursor-pointer ${
                 subTab === t.id
-                  ? 'bg-sky-500 text-zinc-950 font-semibold'
-                  : 'text-zinc-500 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-100'
+                  ? 'bg-sky-500 text-zinc-950 font-semibold shadow-2xs'
+                  : 'text-zinc-500 hover:bg-zinc-100 hover:text-zinc-900 dark:text-zinc-400 dark:hover:bg-zinc-900 dark:hover:text-zinc-100'
               }`}
             >
               {t.label}
@@ -77,7 +77,7 @@ export function CheatsheetView({ cheatsheet, quiz, drills = [], state, updateSta
       </div>
 
       {subTab === 'tables' && (
-        <>
+        <div key="tables" className="animate-tab-enter space-y-5">
           {/* Decision Ladder + Business Rules Matrix */}
       <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
         <div className="rounded-2xl border border-zinc-200/80 bg-zinc-50/50 p-5 dark:border-zinc-800/80 dark:bg-zinc-900/35">
@@ -214,15 +214,15 @@ export function CheatsheetView({ cheatsheet, quiz, drills = [], state, updateSta
           ))}
         </div>
       </div>
-        </>
+        </div>
       )}
 
       {subTab === 'simulators' && (
-        <>
+        <div key="simulators" className="animate-tab-enter space-y-5">
           {/* Interactive ACL Matrix & Execution Order Tester */}
           <AclSimulator />
           <SaveOrderTester />
-        </>
+        </div>
       )}
 
       {subTab === 'drills' && drills.length > 0 && (() => {
@@ -239,7 +239,7 @@ export function CheatsheetView({ cheatsheet, quiz, drills = [], state, updateSta
           if (nextDone && !wasDone) onToast('Drill completed! +15 XP');
         }
         return (
-        <div className="rounded-2xl border border-zinc-200/80 bg-zinc-50/50 p-5 dark:border-zinc-800/80 dark:bg-zinc-900/35 space-y-3">
+        <div key="drills" className="animate-tab-enter rounded-2xl border border-zinc-200/80 bg-zinc-50/50 p-5 dark:border-zinc-800/80 dark:bg-zinc-900/35 space-y-3">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <h2 className="flex items-center gap-2 text-sm font-semibold text-zinc-900 dark:text-zinc-100">
               <Flame className="h-4 w-4 text-amber-400" /> {drills.length} Rapid Micro-Drills (From 100-Examples &amp; Real-Time PDFs)
@@ -296,7 +296,7 @@ export function CheatsheetView({ cheatsheet, quiz, drills = [], state, updateSta
       })()}
 
       {subTab === 'quiz' && (
-      <div className="rounded-2xl border border-zinc-200/80 bg-zinc-50/50 p-6 dark:border-zinc-800/80 dark:bg-zinc-900/35 space-y-5">
+      <div key="quiz" className="animate-tab-enter rounded-2xl border border-zinc-200/80 bg-zinc-50/50 p-6 dark:border-zinc-800/80 dark:bg-zinc-900/35 space-y-5">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
             <h2 className="text-base font-bold text-zinc-900 dark:text-zinc-100">

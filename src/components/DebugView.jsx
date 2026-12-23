@@ -155,7 +155,7 @@ export function DebugView({ bugs, state, updateState, onToast }) {
         </div>
       )}
 
-      <section className="mx-auto max-w-4xl space-y-6">
+      <section key={activeBug.id} className="animate-tab-enter mx-auto max-w-4xl space-y-6">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex flex-wrap items-center gap-2 font-mono text-[11px] uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
             <span className="font-semibold text-rose-500">{activeBug.id}</span>

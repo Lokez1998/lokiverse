@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback, lazy, Suspense } from 'react';
+import React, { useState, useEffect, useCallback, lazy, Suspense, startTransition } from 'react';
 import {
   ALL_LABS,
   COMPANY_STORY,
@@ -29,18 +29,30 @@ import {
 import { TopNav } from './components/TopNav.jsx';
 import { LabsView } from './components/LabsView.jsx';
 
-const StoryView = lazy(() => import('./components/StoryView.jsx').then((m) => ({ default: m.StoryView })));
-const CapstoneView = lazy(() => import('./components/CapstoneView.jsx').then((m) => ({ default: m.CapstoneView })));
-const DebugView = lazy(() => import('./components/DebugView.jsx').then((m) => ({ default: m.DebugView })));
-const RoadmapView = lazy(() => import('./components/RoadmapView.jsx').then((m) => ({ default: m.RoadmapView })));
-const CheatsheetView = lazy(() => import('./components/CheatsheetView.jsx').then((m) => ({ default: m.CheatsheetView })));
+const VIEW_LOADERS = {
+  story: () => import('./components/StoryView.jsx'),
+  capstone: () => import('./components/CapstoneView.jsx'),
+  debug: () => import('./components/DebugView.jsx'),
+  roadmap: () => import('./components/RoadmapView.jsx'),
+  cheatsheet: () => import('./components/CheatsheetView.jsx')
+};
+
+const StoryView = lazy(() => VIEW_LOADERS.story().then((m) => ({ default: m.StoryView })));
+const CapstoneView = lazy(() => VIEW_LOADERS.capstone().then((m) => ({ default: m.CapstoneView })));
+const DebugView = lazy(() => VIEW_LOADERS.debug().then((m) => ({ default: m.DebugView })));
+const RoadmapView = lazy(() => VIEW_LOADERS.roadmap().then((m) => ({ default: m.RoadmapView })));
+const CheatsheetView = lazy(() => VIEW_LOADERS.cheatsheet().then((m) => ({ default: m.CheatsheetView })));
 const BackupModal = lazy(() => import('./components/BackupModal.jsx').then((m) => ({ default: m.BackupModal })));
 const CommandPalette = lazy(() => import('./components/CommandPalette.jsx').then((m) => ({ default: m.CommandPalette })));
 
+function preloadView(viewId) {
+  VIEW_LOADERS[viewId]?.().catch(() => {});
+}
+
 function TabFallback() {
   return (
-    <div className="rounded-2xl border border-zinc-200 bg-white p-10 text-center text-xs text-zinc-400 dark:border-zinc-800 dark:bg-zinc-900/60">
-      Loading module...
+    <div className="mx-auto max-w-4xl rounded-2xl border border-zinc-200/80 bg-zinc-50/50 p-10 text-center text-xs text-zinc-400 animate-pulse dark:border-zinc-800/80 dark:bg-zinc-900/35">
+      Loading view…
     </div>
   );
 }
@@ -308,7 +320,17 @@ export default function App() {
         totalBugs={DEBUG_SCENARIOS.length}
         folderConnected={folderLinked}
         cloudStatus={cloudStatus}
-        onSwitchView={(v) => updateState((p) => ({ ...p, activeView: v }), false)}
+        onSwitchView={(v) => {
+          if (v === state.activeView) return;
+          preloadView(v);
+          startTransition(() => {
+            updateState((p) => ({ ...p, activeView: v }), false);
+          });
+          if (typeof window !== 'undefined' && window.scrollY > 40) {
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+          }
+        }}
+        onPrefetchView={preloadView}
         onToggleTheme={() =>
           updateState((p) => ({ ...p, theme: p.theme === 'dark' ? 'light' : 'dark' }))
         }
@@ -330,60 +352,62 @@ export default function App() {
       />
 
       <main className="mx-auto max-w-6xl px-4 py-8">
-        {state.activeView === 'labs' && (
-          <LabsView
-            labs={ALL_LABS}
-            state={state}
-            updateState={updateState}
-            onToast={showToast}
-          />
-        )}
-        <Suspense fallback={<TabFallback />}>
-          {state.activeView === 'story' && (
-            <StoryView
-              story={COMPANY_STORY}
-              state={state}
-              onJumpLab={jumpToLab}
-              onJumpBug={jumpToBug}
-              onToast={showToast}
-            />
-          )}
-          {state.activeView === 'capstone' && (
-            <CapstoneView
-              capstone={CAPSTONE_DATA}
-              state={state}
-              updateState={updateState}
-              onJumpLab={jumpToLab}
-              onToast={showToast}
-            />
-          )}
-          {state.activeView === 'debug' && (
-            <DebugView
-              bugs={DEBUG_SCENARIOS}
+        <div key={state.activeView} className="animate-tab-enter">
+          {state.activeView === 'labs' && (
+            <LabsView
+              labs={ALL_LABS}
               state={state}
               updateState={updateState}
               onToast={showToast}
             />
           )}
-          {state.activeView === 'roadmap' && (
-            <RoadmapView
-              roadmap={ROADMAP_DATA}
-              state={state}
-              onJumpLab={jumpToLab}
-              onJumpBug={jumpToBug}
-            />
-          )}
-          {state.activeView === 'cheatsheet' && (
-            <CheatsheetView
-              cheatsheet={CHEATSHEET_DATA}
-              quiz={QUIZ_DATA}
-              drills={MICRO_DRILLS}
-              state={state}
-              updateState={updateState}
-              onToast={showToast}
-            />
-          )}
-        </Suspense>
+          <Suspense fallback={<TabFallback />}>
+            {state.activeView === 'story' && (
+              <StoryView
+                story={COMPANY_STORY}
+                state={state}
+                onJumpLab={jumpToLab}
+                onJumpBug={jumpToBug}
+                onToast={showToast}
+              />
+            )}
+            {state.activeView === 'capstone' && (
+              <CapstoneView
+                capstone={CAPSTONE_DATA}
+                state={state}
+                updateState={updateState}
+                onJumpLab={jumpToLab}
+                onToast={showToast}
+              />
+            )}
+            {state.activeView === 'debug' && (
+              <DebugView
+                bugs={DEBUG_SCENARIOS}
+                state={state}
+                updateState={updateState}
+                onToast={showToast}
+              />
+            )}
+            {state.activeView === 'roadmap' && (
+              <RoadmapView
+                roadmap={ROADMAP_DATA}
+                state={state}
+                onJumpLab={jumpToLab}
+                onJumpBug={jumpToBug}
+              />
+            )}
+            {state.activeView === 'cheatsheet' && (
+              <CheatsheetView
+                cheatsheet={CHEATSHEET_DATA}
+                quiz={QUIZ_DATA}
+                drills={MICRO_DRILLS}
+                state={state}
+                updateState={updateState}
+                onToast={showToast}
+              />
+            )}
+          </Suspense>
+        </div>
       </main>
 
       <footer className="mx-auto max-w-6xl border-t border-zinc-200/70 px-4 py-6 text-[11px] text-zinc-500 dark:border-zinc-800/70 dark:text-zinc-500">

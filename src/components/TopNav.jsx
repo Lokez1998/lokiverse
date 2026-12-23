@@ -21,6 +21,7 @@ export function TopNav({
   folderConnected,
   cloudStatus,
   onSwitchView,
+  onPrefetchView,
   onToggleTheme,
   onSaveNow,
   onConnectFolder,
@@ -72,7 +73,7 @@ export function TopNav({
         </div>
 
         {/* Clean Nav Tabs */}
-        <nav className="flex items-center gap-1 overflow-x-auto py-1" aria-label="Primary views">
+        <nav className="flex items-center gap-1 overflow-x-auto py-1 scroll-smooth" aria-label="Primary views">
           {NAV_ITEMS.map((item) => {
             const Icon = item.icon;
             const active = state.activeView === item.id;
@@ -80,14 +81,19 @@ export function TopNav({
               <button
                 key={item.id}
                 type="button"
-                onClick={() => onSwitchView(item.id)}
-                className={`flex items-center gap-1.5 rounded-md px-2.5 py-1.5 text-xs font-medium whitespace-nowrap transition-colors cursor-pointer ${
+                onClick={(e) => {
+                  onSwitchView(item.id);
+                  e.currentTarget.scrollIntoView?.({ block: 'nearest', inline: 'nearest', behavior: 'smooth' });
+                }}
+                onMouseEnter={() => onPrefetchView?.(item.id)}
+                onFocus={() => onPrefetchView?.(item.id)}
+                className={`relative flex items-center gap-1.5 rounded-md px-2.5 py-1.5 text-xs font-medium whitespace-nowrap transition-all duration-200 ease-out active:scale-[0.97] cursor-pointer ${
                   active
-                    ? 'bg-sky-500/15 text-sky-600 dark:text-sky-300'
+                    ? 'bg-sky-500/15 text-sky-600 dark:text-sky-300 shadow-2xs'
                     : 'text-zinc-500 hover:bg-zinc-100 hover:text-zinc-950 dark:text-zinc-400 dark:hover:bg-zinc-900 dark:hover:text-zinc-100'
                 }`}
               >
-                <Icon className="h-3.5 w-3.5" />
+                <Icon className="h-3.5 w-3.5 transition-transform duration-200" />
                 <span>{item.label}</span>
               </button>
             );
