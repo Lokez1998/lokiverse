@@ -264,7 +264,7 @@ export function LabsView({ labs, state, updateState, onToast }) {
                     onClick={() => updateState((prev) => ({ ...prev, activePhase: ph.id }))}
                     className={`shrink-0 rounded-full px-3 py-1 text-[11px] font-medium transition-colors cursor-pointer ${
                       activePh
-                        ? 'bg-zinc-950 text-white dark:bg-zinc-100 dark:text-zinc-950'
+                        ? 'bg-sky-500 text-zinc-950 font-semibold'
                         : 'bg-zinc-100 text-zinc-600 hover:bg-zinc-200/80 dark:bg-zinc-900 dark:text-zinc-400 dark:hover:bg-zinc-800'
                     }`}
                   >
@@ -290,12 +290,12 @@ export function LabsView({ labs, state, updateState, onToast }) {
                         onClick={() => selectLab(lab.id)}
                         className={`flex flex-col justify-between rounded-xl p-3.5 text-left transition-colors cursor-pointer ${
                           active
-                            ? 'bg-zinc-950 text-white dark:bg-zinc-100 dark:text-zinc-950'
+                            ? 'border border-sky-500/60 bg-sky-500/12 text-zinc-950 dark:text-zinc-50'
                             : 'bg-zinc-50 hover:bg-zinc-100 dark:bg-zinc-900/55 dark:hover:bg-zinc-900'
                         }`}
                       >
                         <div className="flex w-full items-center justify-between gap-2">
-                          <span className={`font-mono text-[10px] font-semibold ${active ? 'opacity-75' : 'text-zinc-500'}`}>
+                          <span className={`font-mono text-[10px] font-semibold ${active ? 'text-sky-500' : 'text-sky-600/80 dark:text-sky-400/80'}`}>
                             {lab.id} · {lab.liveClass}
                           </span>
                           {done ? (
@@ -323,9 +323,9 @@ export function LabsView({ labs, state, updateState, onToast }) {
         <div className="space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div className="flex items-center gap-2 font-mono text-[11px] uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
-              <span>{activeLab.id}</span>
+              <span className="font-semibold text-sky-500">{activeLab.id}</span>
               <span>/</span>
-              <span>{activeLab.phaseLabel}</span>
+              <span className="text-indigo-400">{activeLab.phaseLabel}</span>
               <span>/</span>
               <span>{activeLab.liveClass}</span>
               {isDone && (
@@ -379,7 +379,7 @@ export function LabsView({ labs, state, updateState, onToast }) {
                 <button
                   type="button"
                   onClick={() => selectLab(nextLab.id)}
-                  className="flex items-center gap-1 rounded-md bg-zinc-950 px-3 py-1.5 text-xs font-medium text-white hover:bg-zinc-800 dark:bg-zinc-100 dark:text-zinc-950 dark:hover:bg-zinc-200 cursor-pointer"
+                  className="flex items-center gap-1 rounded-md bg-sky-500 px-3 py-1.5 text-xs font-semibold text-zinc-950 hover:bg-sky-400 cursor-pointer"
                 >
                   Next <ChevronRight className="h-3.5 w-3.5" />
                 </button>
@@ -404,7 +404,7 @@ export function LabsView({ labs, state, updateState, onToast }) {
                     onClick={() => updateState((prev) => ({ ...prev, activeStep: st.id }), false)}
                     className={`flex items-center gap-2 rounded-md px-3 py-2 text-left text-xs font-medium transition-colors cursor-pointer ${
                       active
-                        ? 'bg-zinc-950 text-white dark:bg-zinc-100 dark:text-zinc-950'
+                        ? 'border border-sky-500/40 bg-sky-500/12 text-sky-600 dark:text-sky-300'
                         : 'border border-zinc-200/80 text-zinc-500 hover:text-zinc-900 dark:border-zinc-800/80 dark:text-zinc-400 dark:hover:text-zinc-100'
                     }`}
                   >
@@ -421,20 +421,20 @@ export function LabsView({ labs, state, updateState, onToast }) {
         {showStep(0) && (
           <div className="space-y-7">
             <div className="space-y-3">
-              <div className="font-mono text-[11px] uppercase tracking-wider text-zinc-400">
+              <div className="font-mono text-[11px] uppercase tracking-wider text-sky-500">
                 01 · The 80/20 Rule &amp; Simplest Path
               </div>
               <p className="text-base leading-relaxed text-zinc-800 dark:text-zinc-200">
                 <RichText text={activeLab.rule8020} />
               </p>
-              <p className="border-l-2 border-zinc-300 pl-4 py-0.5 text-sm text-zinc-600 dark:border-zinc-700 dark:text-zinc-400">
-                <strong className="text-zinc-900 dark:text-zinc-200">Mental Model: </strong>
+              <p className="border-l-2 border-indigo-400/70 pl-4 py-0.5 text-sm text-zinc-600 dark:text-zinc-400">
+                <strong className="text-indigo-500 dark:text-indigo-300">Mental Model: </strong>
                 <RichText text={activeLab.analogy} />
               </p>
             </div>
 
             <div className="grid grid-cols-1 divide-y divide-zinc-200 rounded-xl border border-zinc-200 md:grid-cols-3 md:divide-x md:divide-y-0 dark:divide-zinc-800 dark:border-zinc-800">
-              <div className="p-4 space-y-1.5">
+              <div className="border-t-2 border-t-emerald-400 p-4 space-y-1.5 rounded-tl-xl">
                 <div className="font-mono text-[10px] font-semibold uppercase tracking-wider text-emerald-500">
                   1. Simplest / No-Code
                 </div>
@@ -442,15 +442,15 @@ export function LabsView({ labs, state, updateState, onToast }) {
                   <RichText text={activeLab.smartWay?.simplest} />
                 </p>
               </div>
-              <div className="p-4 space-y-1.5">
-                <div className="font-mono text-[10px] font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
+              <div className="border-t-2 border-t-sky-400 p-4 space-y-1.5">
+                <div className="font-mono text-[10px] font-semibold uppercase tracking-wider text-sky-500">
                   2. Smartest Architecture
                 </div>
                 <p className="text-xs leading-relaxed text-zinc-700 dark:text-zinc-300">
                   <RichText text={activeLab.smartWay?.smartest} />
                 </p>
               </div>
-              <div className="p-4 space-y-1.5">
+              <div className="border-t-2 border-t-rose-400 p-4 space-y-1.5 rounded-tr-xl">
                 <div className="font-mono text-[10px] font-semibold uppercase tracking-wider text-rose-500">
                   3. Trap to Avoid
                 </div>
@@ -505,11 +505,11 @@ export function LabsView({ labs, state, updateState, onToast }) {
           <div className="space-y-5">
             {activeLab.type === 'config' && activeLab.configScenario ? (
               <>
-                <div className="font-mono text-[11px] uppercase tracking-wider text-zinc-400">
+                <div className="font-mono text-[11px] uppercase tracking-wider text-sky-500">
                   02 · No-Code Configuration Decision
                 </div>
-                <div className="border-l-2 border-zinc-400 pl-4 text-sm text-zinc-700 dark:border-zinc-700 dark:text-zinc-300">
-                  <strong className="text-zinc-950 dark:text-zinc-100">Ticket: </strong>
+                <div className="border-l-2 border-sky-400/70 pl-4 text-sm text-zinc-700 dark:text-zinc-300">
+                  <strong className="text-sky-500">Ticket: </strong>
                   <RichText text={activeLab.configScenario.ticket} />
                 </div>
                 <div className="text-sm font-medium text-zinc-950 dark:text-zinc-100">
@@ -525,7 +525,7 @@ export function LabsView({ labs, state, updateState, onToast }) {
                         ? 'border border-emerald-500 bg-emerald-500/10 text-emerald-700 dark:text-emerald-200'
                         : 'border border-rose-500 bg-rose-500/10 text-rose-700 dark:text-rose-200';
                     } else if (selected) {
-                      cls = 'bg-zinc-950 text-white dark:bg-zinc-100 dark:text-zinc-950';
+                      cls = 'border border-sky-500 bg-sky-500/12 text-zinc-950 dark:text-zinc-50';
                     }
                     return (
                       <button
@@ -543,7 +543,7 @@ export function LabsView({ labs, state, updateState, onToast }) {
                 <button
                   type="button"
                   onClick={handleValidateConfig}
-                  className="inline-flex items-center gap-1.5 rounded-md bg-zinc-950 px-4 py-2 text-xs font-semibold text-white hover:bg-zinc-800 dark:bg-zinc-100 dark:text-zinc-950 dark:hover:bg-zinc-200 cursor-pointer"
+                  className="inline-flex items-center gap-1.5 rounded-md bg-sky-500 px-4 py-2 text-xs font-semibold text-zinc-950 hover:bg-sky-400 cursor-pointer"
                 >
                   <Check className="h-3.5 w-3.5" /> Validate Architecture (+100 XP)
                 </button>
@@ -568,7 +568,7 @@ export function LabsView({ labs, state, updateState, onToast }) {
             ) : activeLab.codeLab ? (
               <>
                 <div className="flex flex-wrap items-center justify-between gap-2">
-                  <span className="font-mono text-[11px] uppercase tracking-wider text-zinc-400">
+                  <span className="font-mono text-[11px] uppercase tracking-wider text-sky-500">
                     02 · 3-Mode Script Workbench
                   </span>
                   <div className="flex items-center gap-1 rounded-md border border-zinc-200 p-0.5 dark:border-zinc-800">
@@ -583,7 +583,7 @@ export function LabsView({ labs, state, updateState, onToast }) {
                         onClick={() => updateState((p) => ({ ...p, codeMode: m.id }), false)}
                         className={`rounded px-2.5 py-1 text-[11px] font-medium cursor-pointer ${
                           codeMode === m.id
-                            ? 'bg-zinc-950 text-white dark:bg-zinc-100 dark:text-zinc-950'
+                            ? 'bg-sky-500 text-zinc-950 font-semibold'
                             : 'text-zinc-500 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-200'
                         }`}
                       >
@@ -592,8 +592,8 @@ export function LabsView({ labs, state, updateState, onToast }) {
                     ))}
                   </div>
                 </div>
-                <div className="border-l-2 border-zinc-400 pl-4 text-xs text-zinc-700 dark:border-zinc-700 dark:text-zinc-300 space-y-1">
-                  <div><strong className="text-zinc-950 dark:text-zinc-100">Ticket: </strong><RichText text={activeLab.codeLab.ticket} /></div>
+                <div className="border-l-2 border-sky-400/70 pl-4 text-xs text-zinc-700 dark:text-zinc-300 space-y-1">
+                  <div><strong className="text-sky-500">Ticket: </strong><RichText text={activeLab.codeLab.ticket} /></div>
                   <div className="text-zinc-500 dark:text-zinc-400"><strong>Goal: </strong><RichText text={activeLab.codeLab.task} /></div>
                 </div>
                 <CodeEditor
@@ -607,7 +607,7 @@ export function LabsView({ labs, state, updateState, onToast }) {
                   <button
                     type="button"
                     onClick={handleRunCodeCheck}
-                    className="inline-flex items-center gap-1.5 rounded-md bg-zinc-950 px-3.5 py-2 text-xs font-semibold text-white hover:bg-zinc-800 dark:bg-zinc-100 dark:text-zinc-950 dark:hover:bg-zinc-200 cursor-pointer"
+                    className="inline-flex items-center gap-1.5 rounded-md bg-emerald-500 px-3.5 py-2 text-xs font-semibold text-zinc-950 hover:bg-emerald-400 cursor-pointer"
                   >
                     <Play className="h-3.5 w-3.5" /> Run &amp; Diagnose (+100 XP)
                   </button>
@@ -619,7 +619,7 @@ export function LabsView({ labs, state, updateState, onToast }) {
                         [activeLab.id]: Math.min((p[activeLab.id] || 0) + 1, activeLab.codeLab.hints.length)
                       }))
                     }
-                    className="inline-flex items-center gap-1.5 rounded-md border border-zinc-200 px-3 py-2 text-xs font-medium text-zinc-600 hover:border-zinc-400 dark:border-zinc-800 dark:text-zinc-300 cursor-pointer"
+                    className="inline-flex items-center gap-1.5 rounded-md border border-amber-500/40 bg-amber-500/10 px-3 py-2 text-xs font-medium text-amber-500 hover:bg-amber-500/20 cursor-pointer"
                   >
                     <Lightbulb className="h-3.5 w-3.5" /> Hint ({hintLevels[activeLab.id] || 0}/{activeLab.codeLab.hints.length})
                   </button>
@@ -714,7 +714,7 @@ export function LabsView({ labs, state, updateState, onToast }) {
         {/* STEP 3: TEACH-BACK */}
         {showStep(2) && (
           <div className="space-y-4">
-            <div className="font-mono text-[11px] uppercase tracking-wider text-zinc-400">
+            <div className="font-mono text-[11px] uppercase tracking-wider text-indigo-400">
               03 · Teach-Back (Catch Your Own Gaps)
             </div>
             <p className="text-sm text-zinc-800 dark:text-zinc-200">
@@ -730,12 +730,12 @@ export function LabsView({ labs, state, updateState, onToast }) {
                 }), false)
               }
               placeholder="Explain in 1-2 simple plain-English sentences..."
-              className="w-full rounded-lg border border-zinc-200 bg-transparent p-3 text-xs text-zinc-900 focus:border-zinc-500 focus:outline-none dark:border-zinc-800 dark:text-zinc-100"
+              className="w-full rounded-lg border border-zinc-200 bg-transparent p-3 text-xs text-zinc-900 focus:border-indigo-400 focus:outline-none dark:border-zinc-800 dark:text-zinc-100"
             />
             <button
               type="button"
               onClick={handleCheckTeachBack}
-              className="rounded-md bg-zinc-950 px-4 py-2 text-xs font-semibold text-white hover:bg-zinc-800 dark:bg-zinc-100 dark:text-zinc-950 dark:hover:bg-zinc-200 cursor-pointer"
+              className="rounded-md bg-indigo-500 px-4 py-2 text-xs font-semibold text-white hover:bg-indigo-400 cursor-pointer"
             >
               Check My Understanding (+50 XP)
             </button>
@@ -767,7 +767,7 @@ export function LabsView({ labs, state, updateState, onToast }) {
         {/* STEP 4: INTERVIEW Q&A + 5-STEP PDI CHECKLIST */}
         {showStep(3) && (
           <div className="space-y-6">
-            <div className="font-mono text-[11px] uppercase tracking-wider text-zinc-400">
+            <div className="font-mono text-[11px] uppercase tracking-wider text-amber-500">
               04 · Interview Readiness &amp; PDI Execution
             </div>
 
@@ -851,7 +851,7 @@ export function LabsView({ labs, state, updateState, onToast }) {
                     <button
                       type="button"
                       onClick={handleScoreInterview}
-                      className="rounded-md bg-zinc-950 px-3 py-1.5 text-xs font-semibold text-white hover:bg-zinc-800 dark:bg-zinc-100 dark:text-zinc-950 dark:hover:bg-zinc-200 cursor-pointer"
+                      className="rounded-md bg-sky-500 px-3 py-1.5 text-xs font-semibold text-zinc-950 hover:bg-sky-400 cursor-pointer"
                     >
                       Score Answer (+25 XP)
                     </button>
@@ -921,7 +921,7 @@ export function LabsView({ labs, state, updateState, onToast }) {
               <button
                 type="button"
                 onClick={() => updateState((p) => ({ ...p, activeStep: activeStep + 1 }), false)}
-                className="inline-flex items-center gap-1.5 rounded-md bg-zinc-950 px-4 py-2 text-xs font-semibold text-white hover:bg-zinc-800 dark:bg-zinc-100 dark:text-zinc-950 dark:hover:bg-zinc-200 cursor-pointer"
+                className="inline-flex items-center gap-1.5 rounded-md bg-sky-500 px-4 py-2 text-xs font-semibold text-zinc-950 hover:bg-sky-400 cursor-pointer"
               >
                 Next: {STEPS[activeStep + 1].label} <ChevronRight className="h-3.5 w-3.5" />
               </button>

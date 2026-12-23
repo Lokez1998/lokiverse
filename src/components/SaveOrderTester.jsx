@@ -51,7 +51,7 @@ export function SaveOrderTester() {
               onClick={() => setSelectedId(s.id)}
               className={`rounded-md px-2.5 py-1 text-[11px] font-medium cursor-pointer ${
                 s.id === selectedId
-                  ? 'bg-zinc-950 text-white dark:bg-zinc-100 dark:text-zinc-950'
+                  ? 'bg-sky-500 text-zinc-950 font-semibold'
                   : 'border border-zinc-200 text-zinc-600 dark:border-zinc-800 dark:text-zinc-400'
               }`}
             >

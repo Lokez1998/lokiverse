@@ -65,7 +65,7 @@ export function CheatsheetView({ cheatsheet, quiz, drills = [], state, updateSta
               onClick={() => updateState((p) => ({ ...p, cheatSubTab: t.id }), false)}
               className={`rounded-md px-3 py-1.5 text-xs font-medium transition-colors cursor-pointer ${
                 subTab === t.id
-                  ? 'bg-zinc-950 text-white dark:bg-zinc-100 dark:text-zinc-950'
+                  ? 'bg-sky-500 text-zinc-950 font-semibold'
                   : 'text-zinc-500 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-100'
               }`}
             >

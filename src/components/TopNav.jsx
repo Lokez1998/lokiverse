@@ -1,7 +1,7 @@
 import React, { useState, useRef, useEffect } from 'react';
 import {
   Terminal, Building2, Rocket, Bug, Map, Zap, Search,
-  Sun, Moon, Cloud, Download, Upload, FolderSync, KeyRound, Save, Unlink, RotateCcw
+  Sun, Moon, Cloud, Download, Upload, FolderSync, KeyRound, Save, Unlink, RotateCcw, Flame
 } from 'lucide-react';
 import pkg from '../../package.json';
 
@@ -58,9 +58,9 @@ export function TopNav({
   return (
     <header className="sticky top-0 z-40 border-b border-zinc-200/80 bg-white/90 backdrop-blur-md dark:border-zinc-800/80 dark:bg-zinc-950/90">
       <div className="mx-auto flex h-14 max-w-6xl items-center justify-between gap-4 px-4">
-        {/* Minimal Monochrome Brand */}
+        {/* Brand */}
         <div className="flex items-center gap-2.5 shrink-0">
-          <img src="/favicon.svg" alt="Loki Verse" className="h-6 w-6 rounded-md grayscale contrast-125" />
+          <img src="/favicon.svg" alt="Loki Verse" className="h-7 w-7 rounded-lg shadow-xs" />
           <div className="flex items-baseline gap-1.5">
             <span className="text-sm font-semibold tracking-tight text-zinc-950 dark:text-zinc-50">
               Loki Verse
@@ -71,7 +71,7 @@ export function TopNav({
           </div>
         </div>
 
-        {/* Hairline Minimal Nav */}
+        {/* Clean Nav Tabs */}
         <nav className="flex items-center gap-1 overflow-x-auto py-1" aria-label="Primary views">
           {NAV_ITEMS.map((item) => {
             const Icon = item.icon;
@@ -83,26 +83,28 @@ export function TopNav({
                 onClick={() => onSwitchView(item.id)}
                 className={`flex items-center gap-1.5 rounded-md px-2.5 py-1.5 text-xs font-medium whitespace-nowrap transition-colors cursor-pointer ${
                   active
-                    ? 'bg-zinc-950 text-white dark:bg-zinc-100 dark:text-zinc-950'
-                    : 'text-zinc-500 hover:text-zinc-950 dark:text-zinc-400 dark:hover:text-zinc-100'
+                    ? 'bg-sky-500/15 text-sky-600 dark:text-sky-300'
+                    : 'text-zinc-500 hover:bg-zinc-100 hover:text-zinc-950 dark:text-zinc-400 dark:hover:bg-zinc-900 dark:hover:text-zinc-100'
                 }`}
               >
-                <Icon className="h-3.5 w-3.5 opacity-75" />
+                <Icon className="h-3.5 w-3.5" />
                 <span>{item.label}</span>
               </button>
             );
           })}
         </nav>
 
-        {/* Quiet Monochrome Controls */}
+        {/* Stats + Mobbin Search Pill + Controls */}
         <div className="flex items-center gap-2 shrink-0">
           <div
-            className="hidden md:flex items-center gap-1.5 font-mono text-[11px] text-zinc-500 dark:text-zinc-400 pr-1"
+            className="hidden md:flex items-center gap-2 font-mono text-[11px] pr-1"
             title={`${labsDone}/${totalLabs} Labs • ${bugsDone}/${totalBugs} Bugs • ${state.streak || 1}d Streak`}
           >
-            <span>{state.xp} XP</span>
-            <span>·</span>
-            <span>{state.streak || 1}d</span>
+            <span className="font-semibold text-sky-600 dark:text-sky-400">{state.xp} XP</span>
+            <span className="text-zinc-300 dark:text-zinc-700">·</span>
+            <span className="flex items-center gap-0.5 font-medium text-amber-500">
+              <Flame className="h-3 w-3" /> {state.streak || 1}d
+            </span>
           </div>
 
           <button
@@ -112,7 +114,7 @@ export function TopNav({
             title="Quick Search Labs, Bugs & Drills (Ctrl+K)"
             aria-label="Quick Search"
           >
-            <Search className="h-3.5 w-3.5 shrink-0" />
+            <Search className="h-3.5 w-3.5 shrink-0 text-sky-500" />
             <span className="hidden sm:inline text-xs">Search…</span>
             <span className="hidden lg:inline rounded-full bg-white/80 px-1.5 py-0.5 font-mono text-[10px] text-zinc-500 dark:bg-zinc-950/80 dark:text-zinc-400">
               Ctrl+K
@@ -157,7 +159,7 @@ export function TopNav({
                     <button
                       type="button"
                       onClick={() => onConnectSyncCode(codeDraft)}
-                      className="shrink-0 rounded-md bg-zinc-950 px-2.5 py-1 text-[11px] font-semibold text-white hover:bg-zinc-800 dark:bg-zinc-100 dark:text-zinc-950 dark:hover:bg-zinc-200 cursor-pointer"
+                      className="shrink-0 rounded-md bg-sky-500 px-2.5 py-1 text-[11px] font-semibold text-zinc-950 hover:bg-sky-400 cursor-pointer"
                     >
                       Sync
                     </button>
@@ -273,7 +275,7 @@ export function TopNav({
             title={state.theme === 'dark' ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
             aria-label="Toggle Theme"
           >
-            {state.theme === 'dark' ? <Sun className="h-3.5 w-3.5" /> : <Moon className="h-3.5 w-3.5" />}
+            {state.theme === 'dark' ? <Sun className="h-3.5 w-3.5 text-amber-400" /> : <Moon className="h-3.5 w-3.5 text-indigo-500" />}
           </button>
         </div>
       </div>

@@ -78,7 +78,7 @@ export function DebugView({ bugs, state, updateState, onToast }) {
                     onClick={() => updateState((p) => ({ ...p, debugDiffFilter: d }), false)}
                     className={`rounded-full px-3 py-1 text-[11px] font-medium cursor-pointer ${
                       state.debugDiffFilter === d
-                        ? 'bg-zinc-950 text-white dark:bg-zinc-100 dark:text-zinc-950'
+                        ? 'bg-sky-500 text-zinc-950 font-semibold'
                         : 'bg-zinc-100 text-zinc-600 hover:bg-zinc-200/80 dark:bg-zinc-900 dark:text-zinc-400 dark:hover:bg-zinc-800'
                     }`}
                   >
@@ -109,7 +109,7 @@ export function DebugView({ bugs, state, updateState, onToast }) {
                   onClick={() => updateState((p) => ({ ...p, debugRangeFilter: r.id }), false)}
                   className={`shrink-0 rounded-full px-3 py-1 text-[11px] font-medium cursor-pointer ${
                     state.debugRangeFilter === r.id
-                      ? 'bg-zinc-950 text-white dark:bg-zinc-100 dark:text-zinc-950'
+                      ? 'bg-sky-500 text-zinc-950 font-semibold'
                       : 'bg-zinc-100 text-zinc-600 hover:bg-zinc-200/80 dark:bg-zinc-900 dark:text-zinc-400 dark:hover:bg-zinc-800'
                   }`}
                 >
@@ -133,12 +133,12 @@ export function DebugView({ bugs, state, updateState, onToast }) {
                       }}
                       className={`flex flex-col justify-between rounded-xl p-3.5 text-left transition-colors cursor-pointer ${
                         active
-                          ? 'bg-zinc-950 text-white dark:bg-zinc-100 dark:text-zinc-950'
+                          ? 'border border-rose-500/60 bg-rose-500/12 text-zinc-950 dark:text-zinc-50'
                           : 'bg-zinc-50 hover:bg-zinc-100 dark:bg-zinc-900/55 dark:hover:bg-zinc-900'
                       }`}
                     >
                       <div className="flex w-full items-center justify-between text-[10px] font-mono">
-                        <span className={active ? 'opacity-75' : 'text-zinc-500'}>{b.id} · {b.difficulty}</span>
+                        <span className={active ? 'text-rose-500 font-semibold' : 'text-rose-400'}>{b.id} · {b.difficulty}</span>
                         {solved ? (
                           <CheckCircle2 className="h-3.5 w-3.5 text-emerald-500 shrink-0" />
                         ) : (
@@ -158,11 +158,11 @@ export function DebugView({ bugs, state, updateState, onToast }) {
       <section className="mx-auto max-w-4xl space-y-6">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex flex-wrap items-center gap-2 font-mono text-[11px] uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
-            <span>{activeBug.id}</span>
+            <span className="font-semibold text-rose-500">{activeBug.id}</span>
             <span>/</span>
             <span>{activeBug.difficulty}</span>
             <span>/</span>
-            <span>{activeBug.moduleRef}</span>
+            <span className="text-sky-500">{activeBug.moduleRef}</span>
             {isDone && (
               <span className="ml-1 font-semibold text-emerald-500">· Squashed (+150 XP)</span>
             )}
@@ -194,12 +194,12 @@ export function DebugView({ bugs, state, updateState, onToast }) {
         </div>
 
         <h1 className="flex items-start gap-2.5 text-2xl font-bold tracking-tight text-zinc-950 dark:text-zinc-50">
-          <Bug className="mt-1 h-5 w-5 text-zinc-400 shrink-0" />
+          <Bug className="mt-1 h-5 w-5 text-rose-400 shrink-0" />
           <span>{activeBug.title}</span>
         </h1>
 
-        <div className="border-l-2 border-zinc-400 pl-4 text-xs leading-relaxed text-zinc-700 dark:border-zinc-700 dark:text-zinc-300 space-y-1">
-          <div><strong className="text-zinc-950 dark:text-zinc-100">Ticket: </strong><RichText text={activeBug.ticket} /></div>
+        <div className="border-l-2 border-rose-400/70 pl-4 text-xs leading-relaxed text-zinc-700 dark:text-zinc-300 space-y-1">
+          <div><strong className="text-rose-500">Ticket: </strong><RichText text={activeBug.ticket} /></div>
           <div className="text-zinc-500 dark:text-zinc-400"><strong>Root Symptom: </strong><RichText text={activeBug.symptom} /></div>
         </div>
 
@@ -220,7 +220,7 @@ export function DebugView({ bugs, state, updateState, onToast }) {
           <button
             type="button"
             onClick={handleTestFix}
-            className="inline-flex items-center gap-1.5 rounded-md bg-zinc-950 px-3.5 py-2 text-xs font-semibold text-white hover:bg-zinc-800 dark:bg-zinc-100 dark:text-zinc-950 dark:hover:bg-zinc-200 cursor-pointer"
+            className="inline-flex items-center gap-1.5 rounded-md bg-emerald-500 px-3.5 py-2 text-xs font-semibold text-zinc-950 hover:bg-emerald-400 cursor-pointer"
           >
             <Play className="h-3.5 w-3.5" /> Verify Fix (+150 XP)
           </button>
@@ -232,7 +232,7 @@ export function DebugView({ bugs, state, updateState, onToast }) {
                 [activeBug.id]: Math.min((p[activeBug.id] || 0) + 1, activeBug.clues.length)
               }))
             }
-            className="inline-flex items-center gap-1.5 rounded-md border border-zinc-200 px-3 py-2 text-xs font-medium text-zinc-600 hover:border-zinc-400 dark:border-zinc-800 dark:text-zinc-300 cursor-pointer"
+            className="inline-flex items-center gap-1.5 rounded-md border border-amber-500/40 bg-amber-500/10 px-3 py-2 text-xs font-medium text-amber-500 hover:bg-amber-500/20 cursor-pointer"
           >
             <Lightbulb className="h-3.5 w-3.5" /> Clue ({clueLvl}/{activeBug.clues.length})
           </button>
