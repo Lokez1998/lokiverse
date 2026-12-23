@@ -4,7 +4,10 @@ import {
   mergeCloudStates,
   simulateServiceNowOutput,
   executeMockServiceNow,
-  runDiagnosticWithAst
+  runDiagnosticWithAst,
+  scheduleCloudSync,
+  flushPendingCloudSync,
+  clearPendingCloudSync
 } from '../src/utils/persistence.js';
 import { parseFrontmatter } from '../scripts/publish-articles.mjs';
 
@@ -118,5 +121,22 @@ assert.equal(parsedArticle.meta.title, 'Test Title');
 assert.equal(parsedArticle.meta.published, true);
 assert.deepEqual(parsedArticle.meta.tags, ['servicenow', 'react']);
 assert.equal(parsedArticle.body, 'Hello **world**');
+
+// 6. Instant tab-close KV sync flush (keepalive)
+const origFetch = globalThis.fetch;
+let flushedReq = null;
+globalThis.fetch = async (url, opts) => {
+  flushedReq = { url, opts };
+  return { ok: true, json: async () => ({ syncedAt: '2026-12-23T10:30:00Z' }) };
+};
+scheduleCloudSync({ syncCode: 'loki-flush-test', xp: 400 });
+const didFlush = flushPendingCloudSync();
+assert.equal(didFlush, true);
+assert.equal(flushedReq?.url, '/api/sync/loki-flush-test');
+assert.equal(flushedReq?.opts?.method, 'PUT');
+assert.equal(flushedReq?.opts?.keepalive, true);
+assert.equal(flushPendingCloudSync(), false, 'Second flush must be a no-op once flushed');
+clearPendingCloudSync();
+globalThis.fetch = origFetch;
 
 console.log('ALL LOKI VERSE UNIT TESTS PASSED!');

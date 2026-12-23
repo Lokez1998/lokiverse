@@ -22,7 +22,9 @@ import {
   mergeCloudStates,
   pullFromCloud,
   pushToCloud,
-  scheduleCloudSync
+  scheduleCloudSync,
+  flushPendingCloudSync,
+  clearPendingCloudSync
 } from './utils/persistence.js';
 import { TopNav } from './components/TopNav.jsx';
 import { LabsView } from './components/LabsView.jsx';
@@ -144,6 +146,20 @@ export default function App() {
     return () => window.removeEventListener('keydown', onKeyDown);
   }, []);
 
+  // Flush queued cloud sync immediately if tab closes or switches away before 3.5s debounce
+  useEffect(() => {
+    const onVisibility = () => {
+      if (document.visibilityState === 'hidden') flushPendingCloudSync();
+    };
+    const onPageHide = () => flushPendingCloudSync();
+    document.addEventListener('visibilitychange', onVisibility);
+    window.addEventListener('pagehide', onPageHide);
+    return () => {
+      document.removeEventListener('visibilitychange', onVisibility);
+      window.removeEventListener('pagehide', onPageHide);
+    };
+  }, []);
+
   // Auto-pull latest cloud state on startup if a Sync Code is linked
   useEffect(() => {
     const code = (state.syncCode || '').trim();
@@ -233,12 +249,14 @@ export default function App() {
   }
 
   function handleUnlinkCloud() {
+    clearPendingCloudSync();
     setState((prev) => saveLocalState({ ...prev, syncCode: '', cloudSyncedAt: '' }, true));
     setCloudStatus('');
     showToast('Cloud sync unlinked; keeping local browser save.');
   }
 
   function handleResetAll() {
+    clearPendingCloudSync();
     const fresh = { ...createDefaultState(), theme: state.theme };
     setState(saveLocalState(fresh, true));
     setCloudStatus('');

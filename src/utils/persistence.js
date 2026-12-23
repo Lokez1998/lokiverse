@@ -4,6 +4,7 @@ const FOLDER_FILE_NAME = 'lokiverse-servicenow-progress.json';
 
 let dirHandle = null;
 let cloudSyncTimer = null;
+let pendingCloudState = null;
 
 export function getLocalDateKey(d = new Date()) {
   const yyyy = d.getFullYear();
@@ -205,18 +206,50 @@ export async function pushToCloud(syncCode, state) {
   return data.syncedAt;
 }
 
+export function clearPendingCloudSync() {
+  clearTimeout(cloudSyncTimer);
+  cloudSyncTimer = null;
+  pendingCloudState = null;
+}
+
 export function scheduleCloudSync(state, onSynced, onError) {
   const code = (state?.syncCode || '').trim();
   if (!code) return;
   clearTimeout(cloudSyncTimer);
+  pendingCloudState = state;
   cloudSyncTimer = setTimeout(async () => {
+    const snap = pendingCloudState || state;
+    pendingCloudState = null;
+    cloudSyncTimer = null;
     try {
-      const syncedAt = await pushToCloud(code, state);
+      const syncedAt = await pushToCloud(code, snap);
       if (syncedAt && onSynced) onSynced(syncedAt);
     } catch (err) {
       if (onError) onError(err.message);
     }
   }, 3500);
+}
+
+/**
+ * Flushes any queued cloud sync immediately (e.g. on pagehide / tab hide) using keepalive fetch.
+ */
+export function flushPendingCloudSync() {
+  const snap = pendingCloudState;
+  const code = (snap?.syncCode || '').trim();
+  if (!snap || !code) return false;
+  clearPendingCloudSync();
+  try {
+    const body = JSON.stringify(snap);
+    fetch(`/api/sync/${encodeURIComponent(code)}`, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body,
+      keepalive: body.length <= 60000
+    }).catch(() => {});
+    return true;
+  } catch {
+    return false;
+  }
 }
 
 async function writeToFolder(state) {
