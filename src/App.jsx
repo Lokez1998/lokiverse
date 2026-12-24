@@ -233,8 +233,8 @@ export default function App() {
 
   async function handleConnectSyncCode(rawCode) {
     const code = (rawCode || '').trim();
-    if (!/^[a-zA-Z0-9_-]{4,32}$/.test(code)) {
-      showToast('Sync Code must be 4-32 letters, numbers, - or _.');
+    if (!/^[a-zA-Z0-9_-]{6,32}$/.test(code)) {
+      showToast('Sync Code must be 6-32 chars (letters, numbers, - or _).');
       return;
     }
     try {

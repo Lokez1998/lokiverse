@@ -58,9 +58,9 @@ export function TopNav({
 
   return (
     <header className="sticky top-0 z-40 border-b border-zinc-200/80 bg-white/90 backdrop-blur-md dark:border-zinc-800/80 dark:bg-zinc-950/90">
-      <div className="mx-auto flex h-14 max-w-6xl items-center justify-between gap-4 px-4">
+      <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-x-3 gap-y-1.5 px-4 py-2 md:h-14 md:flex-nowrap md:py-0">
         {/* Brand */}
-        <div className="flex items-center gap-2.5 shrink-0">
+        <div className="order-1 flex items-center gap-2.5 shrink-0">
           <img src="/favicon.svg" alt="Loki Verse" className="h-7 w-7 rounded-lg shadow-xs" />
           <div className="flex items-baseline gap-1.5">
             <span className="text-sm font-semibold tracking-tight text-zinc-950 dark:text-zinc-50">
@@ -72,8 +72,8 @@ export function TopNav({
           </div>
         </div>
 
-        {/* Clean Nav Tabs */}
-        <nav className="flex items-center gap-1 overflow-x-auto py-1 scroll-smooth" aria-label="Primary views">
+        {/* Clean Nav Tabs (Row 2 full-width on mobile, inline on desktop) */}
+        <nav className="order-3 flex w-full items-center gap-1 overflow-x-auto border-t border-zinc-200/70 pt-1.5 dark:border-zinc-800/70 md:order-2 md:w-auto md:border-t-0 md:py-1 md:pt-1 scroll-smooth" aria-label="Primary views">
           {NAV_ITEMS.map((item) => {
             const Icon = item.icon;
             const active = state.activeView === item.id;
@@ -101,7 +101,7 @@ export function TopNav({
         </nav>
 
         {/* Stats + Mobbin Search Pill + Controls */}
-        <div className="flex items-center gap-2 shrink-0">
+        <div className="order-2 md:order-3 flex items-center gap-2 shrink-0">
           <div
             className="hidden md:flex items-center gap-2 font-mono text-[11px] pr-1"
             title={`${labsDone}/${totalLabs} Labs • ${bugsDone}/${totalBugs} Bugs • ${state.streak || 1}d Streak`}
@@ -159,7 +159,7 @@ export function TopNav({
                       type="text"
                       value={codeDraft}
                       onChange={(e) => setCodeDraft(e.target.value)}
-                      placeholder="Sync code (4-32 chars)"
+                      placeholder="Unique code (e.g. loki-8492)"
                       className="w-full rounded-md border border-zinc-300 bg-transparent px-2 py-1 font-mono text-[11px] text-zinc-900 focus:border-zinc-500 focus:outline-none dark:border-zinc-700 dark:text-zinc-100"
                     />
                     <button
@@ -170,6 +170,11 @@ export function TopNav({
                       Sync
                     </button>
                   </div>
+                  {!state.syncCode && (
+                    <div className="text-[10px] text-zinc-400 leading-snug">
+                      Pick 6+ unique chars so no one shares your slot.
+                    </div>
+                  )}
                   {state.syncCode && (
                     <div className="flex items-center justify-between text-[10px] text-zinc-500">
                       <span>Code: <strong className="text-zinc-800 dark:text-zinc-200">{state.syncCode}</strong></span>

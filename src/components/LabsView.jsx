@@ -274,35 +274,50 @@ export function LabsView({ labs, state, updateState, onToast }) {
         <div className="fixed inset-0 z-50 flex items-start justify-center p-4 sm:pt-10">
           <div className="fixed inset-0 bg-black/65 backdrop-blur-sm" onClick={() => setBrowseOpen(false)} />
           <aside className="relative z-10 flex max-h-[85vh] w-full max-w-5xl flex-col overflow-hidden rounded-2xl border border-zinc-200 bg-white shadow-2xl dark:border-zinc-800 dark:bg-zinc-950">
-            <div className="p-5 pb-3 border-b border-zinc-200/80 dark:border-zinc-800/80 space-y-3">
-              <div className="flex flex-wrap items-center justify-between gap-2.5">
-                <div className="flex flex-wrap items-center gap-2 flex-1 min-w-[240px]">
-                  <div className="relative flex-1 min-w-[200px] max-w-sm">
-                    <Search className="pointer-events-none absolute left-3.5 top-2.5 h-3.5 w-3.5 text-zinc-400" />
-                    <input
-                      ref={searchInputRef}
-                      type="text"
-                      value={state.labSearch || ''}
-                      onChange={(e) => updateState((prev) => ({ ...prev, labSearch: e.target.value }), false)}
-                      placeholder="Search 51 labs by topic, D-class, API..."
-                      className="w-full rounded-full border border-zinc-200 bg-zinc-50 py-1.5 pl-9 pr-8 text-xs text-zinc-900 placeholder:text-zinc-400 focus:border-sky-500 focus:outline-none dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-100"
-                    />
-                    {state.labSearch && (
-                      <button
-                        type="button"
-                        onClick={() => updateState((prev) => ({ ...prev, labSearch: '' }), false)}
-                        className="absolute right-2.5 top-2 rounded-full p-0.5 text-zinc-400 hover:bg-zinc-200 hover:text-zinc-800 dark:hover:bg-zinc-800 dark:hover:text-zinc-200 cursor-pointer"
-                        aria-label="Clear search"
-                      >
-                        <X className="h-3 w-3" />
-                      </button>
-                    )}
-                  </div>
+            <div className="p-4 sm:p-5 pb-3 border-b border-zinc-200/80 dark:border-zinc-800/80 space-y-2.5">
+              {/* Row 1: Search + Close pinned top-right */}
+              <div className="flex items-center gap-2">
+                <div className="relative flex-1">
+                  <Search className="pointer-events-none absolute left-3.5 top-2.5 h-3.5 w-3.5 text-zinc-400" />
+                  <input
+                    ref={searchInputRef}
+                    type="text"
+                    value={state.labSearch || ''}
+                    onChange={(e) => updateState((prev) => ({ ...prev, labSearch: e.target.value }), false)}
+                    placeholder="Search 51 labs by topic, D-class, API..."
+                    className="w-full rounded-full border border-zinc-200 bg-zinc-50 py-1.5 pl-9 pr-8 text-xs text-zinc-900 placeholder:text-zinc-400 focus:border-sky-500 focus:outline-none dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-100"
+                  />
+                  {state.labSearch && (
+                    <button
+                      type="button"
+                      onClick={() => updateState((prev) => ({ ...prev, labSearch: '' }), false)}
+                      className="absolute right-2.5 top-2 rounded-full p-0.5 text-zinc-400 hover:bg-zinc-200 hover:text-zinc-800 dark:hover:bg-zinc-800 dark:hover:text-zinc-200 cursor-pointer"
+                      aria-label="Clear search"
+                    >
+                      <X className="h-3 w-3" />
+                    </button>
+                  )}
+                </div>
+                <span className="hidden sm:inline font-mono text-[11px] text-zinc-500 dark:text-zinc-400 shrink-0">
+                  {filteredLabs.length} / {labs.length}
+                </span>
+                <button
+                  type="button"
+                  onClick={() => setBrowseOpen(false)}
+                  className="shrink-0 rounded-full bg-zinc-100 p-1.5 text-zinc-500 hover:bg-zinc-200 hover:text-zinc-950 dark:bg-zinc-900 dark:hover:bg-zinc-800 dark:hover:text-zinc-100 cursor-pointer"
+                  aria-label="Close index"
+                >
+                  <X className="h-4 w-4" />
+                </button>
+              </div>
 
+              {/* Row 2: Quick filters + Order toggle */}
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div className="flex flex-wrap items-center gap-2">
                   <button
                     type="button"
                     onClick={() => updateState((prev) => ({ ...prev, incompleteOnly: !prev.incompleteOnly }))}
-                    className={`inline-flex shrink-0 items-center gap-1.5 rounded-full border px-3 py-1.5 text-[11px] font-medium transition-colors cursor-pointer ${
+                    className={`inline-flex shrink-0 items-center gap-1.5 rounded-full border px-3 py-1 text-[11px] font-medium transition-colors cursor-pointer ${
                       state.incompleteOnly
                         ? 'border-sky-500/60 bg-sky-500/15 text-sky-600 dark:text-sky-300'
                         : 'border-zinc-200 bg-zinc-50 text-zinc-600 hover:bg-zinc-100 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-300 dark:hover:bg-zinc-800'
@@ -328,7 +343,7 @@ export function LabsView({ labs, state, updateState, onToast }) {
                         key={tf.id}
                         type="button"
                         onClick={() => setTypeFilter(tf.id)}
-                        className={`rounded-full px-2.5 py-1 text-[11px] font-medium transition-colors cursor-pointer ${
+                        className={`rounded-full px-2.5 py-0.5 text-[11px] font-medium transition-colors cursor-pointer ${
                           typeFilter === tf.id
                             ? 'bg-sky-500 text-zinc-950 font-semibold'
                             : 'text-zinc-500 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-100'
@@ -340,7 +355,10 @@ export function LabsView({ labs, state, updateState, onToast }) {
                   </div>
                 </div>
 
-                <div className="flex items-center gap-2 shrink-0">
+                <div className="flex items-center gap-2">
+                  <span className="sm:hidden font-mono text-[11px] text-zinc-500 dark:text-zinc-400">
+                    {filteredLabs.length} / {labs.length}
+                  </span>
                   <button
                     type="button"
                     onClick={() => setSortOrder((s) => (s === 'phase' ? 'timeline' : 'phase'))}
@@ -348,17 +366,6 @@ export function LabsView({ labs, state, updateState, onToast }) {
                     title="Toggle between Phase Grouping and Chronological D1-D56 Timeline"
                   >
                     Order: {sortOrder === 'phase' ? 'Phase (P1→P7)' : 'Class (D1→D56)'}
-                  </button>
-                  <span className="font-mono text-[11px] text-zinc-500 dark:text-zinc-400">
-                    {filteredLabs.length} / {labs.length}
-                  </span>
-                  <button
-                    type="button"
-                    onClick={() => setBrowseOpen(false)}
-                    className="rounded-full bg-zinc-100 p-1.5 text-zinc-500 hover:bg-zinc-200 hover:text-zinc-950 dark:bg-zinc-900 dark:hover:bg-zinc-800 dark:hover:text-zinc-100 cursor-pointer"
-                    aria-label="Close index"
-                  >
-                    <X className="h-4 w-4" />
                   </button>
                 </div>
               </div>
@@ -1028,21 +1035,28 @@ export function LabsView({ labs, state, updateState, onToast }) {
                 {(activeLab.pdiSteps || []).map((st, idx) => {
                   const checked = Boolean(pdiArr[idx]);
                   return (
-                    <label
+                    <div
                       key={idx}
-                      className="flex items-start gap-3 py-3 text-xs cursor-pointer"
+                      role="button"
+                      tabIndex={0}
+                      onClick={() => togglePdiStep(idx, !checked)}
+                      onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); togglePdiStep(idx, !checked); } }}
+                      className="flex items-start gap-3 py-3 text-xs cursor-pointer select-none"
                     >
-                      <input
-                        type="checkbox"
-                        checked={checked}
-                        onChange={(e) => togglePdiStep(idx, e.target.checked)}
-                        className="mt-0.5 rounded accent-emerald-500"
-                      />
+                      <span
+                        className={`mt-0.5 flex h-4 w-4 shrink-0 items-center justify-center rounded border transition-colors ${
+                          checked
+                            ? 'border-emerald-500 bg-emerald-500 text-zinc-950'
+                            : 'border-zinc-400 dark:border-zinc-600'
+                        }`}
+                      >
+                        {checked && <Check className="h-3 w-3 stroke-[3]" />}
+                      </span>
                       <span className={checked ? 'text-emerald-600 dark:text-emerald-400 line-through opacity-80' : 'text-zinc-700 dark:text-zinc-300'}>
                         <strong className="font-mono mr-1.5 opacity-60">{idx + 1}.</strong>
                         <RichText text={st} />
                       </span>
-                    </label>
+                    </div>
                   );
                 })}
               </div>

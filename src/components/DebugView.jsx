@@ -97,60 +97,58 @@ export function DebugView({ bugs, state, updateState, onToast }) {
         <div className="fixed inset-0 z-50 flex items-start justify-center p-4 sm:pt-10">
           <div className="fixed inset-0 bg-black/65 backdrop-blur-sm" onClick={() => setBrowseOpen(false)} />
           <aside className="relative z-10 flex max-h-[85vh] w-full max-w-5xl flex-col overflow-hidden rounded-2xl border border-zinc-200 bg-white shadow-2xl dark:border-zinc-800 dark:bg-zinc-950">
-            <div className="p-5 pb-3 border-b border-zinc-200/80 dark:border-zinc-800/80 space-y-3">
-              <div className="flex flex-wrap items-center justify-between gap-2.5">
-                <div className="flex flex-wrap items-center gap-2 flex-1 min-w-[240px]">
-                  <div className="relative flex-1 min-w-[180px] max-w-xs">
-                    <Search className="pointer-events-none absolute left-3.5 top-2.5 h-3.5 w-3.5 text-zinc-400" />
-                    <input
-                      ref={searchRef}
-                      type="text"
-                      value={bugSearch}
-                      onChange={(e) => setBugSearch(e.target.value)}
-                      placeholder="Search 42 bugs (GlideAjax, ACL, Loop)..."
-                      className="w-full rounded-full border border-zinc-200 bg-zinc-50 py-1.5 pl-9 pr-8 text-xs text-zinc-900 placeholder:text-zinc-400 focus:border-rose-400 focus:outline-none dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-100"
-                    />
-                    {bugSearch && (
-                      <button
-                        type="button"
-                        onClick={() => setBugSearch('')}
-                        className="absolute right-2.5 top-2 rounded-full p-0.5 text-zinc-400 hover:bg-zinc-200 dark:hover:bg-zinc-800 cursor-pointer"
-                        aria-label="Clear bug search"
-                      >
-                        <X className="h-3 w-3" />
-                      </button>
-                    )}
-                  </div>
-                  <div className="flex flex-wrap items-center gap-1.5">
-                    {DIFFS.map((d) => (
-                      <button
-                        key={d}
-                        type="button"
-                        onClick={() => updateState((p) => ({ ...p, debugDiffFilter: d }), false)}
-                        className={`rounded-full px-3 py-1 text-[11px] font-medium cursor-pointer ${
-                          state.debugDiffFilter === d
-                            ? 'bg-sky-500 text-zinc-950 font-semibold'
-                            : 'bg-zinc-100 text-zinc-600 hover:bg-zinc-200/80 dark:bg-zinc-900 dark:text-zinc-400 dark:hover:bg-zinc-800'
-                        }`}
-                      >
-                        {d === 'all' ? 'All Levels' : d}
-                      </button>
-                    ))}
-                  </div>
+            <div className="p-4 sm:p-5 pb-3 border-b border-zinc-200/80 dark:border-zinc-800/80 space-y-2.5">
+              {/* Row 1: Search + Close pinned top-right */}
+              <div className="flex items-center gap-2">
+                <div className="relative flex-1">
+                  <Search className="pointer-events-none absolute left-3.5 top-2.5 h-3.5 w-3.5 text-zinc-400" />
+                  <input
+                    ref={searchRef}
+                    type="text"
+                    value={bugSearch}
+                    onChange={(e) => setBugSearch(e.target.value)}
+                    placeholder="Search 42 bugs (GlideAjax, ACL, Loop)..."
+                    className="w-full rounded-full border border-zinc-200 bg-zinc-50 py-1.5 pl-9 pr-8 text-xs text-zinc-900 placeholder:text-zinc-400 focus:border-rose-400 focus:outline-none dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-100"
+                  />
+                  {bugSearch && (
+                    <button
+                      type="button"
+                      onClick={() => setBugSearch('')}
+                      className="absolute right-2.5 top-2 rounded-full p-0.5 text-zinc-400 hover:bg-zinc-200 dark:hover:bg-zinc-800 cursor-pointer"
+                      aria-label="Clear bug search"
+                    >
+                      <X className="h-3 w-3" />
+                    </button>
+                  )}
                 </div>
-                <div className="flex items-center gap-3 shrink-0">
-                  <span className="font-mono text-[11px] text-zinc-500 dark:text-zinc-400">
-                    {filtered.length} / {bugs.length}
-                  </span>
+                <span className="font-mono text-[11px] text-zinc-500 dark:text-zinc-400 shrink-0">
+                  {filtered.length} / {bugs.length}
+                </span>
+                <button
+                  type="button"
+                  onClick={() => setBrowseOpen(false)}
+                  className="shrink-0 rounded-full bg-zinc-100 p-1.5 text-zinc-500 hover:bg-zinc-200 hover:text-zinc-950 dark:bg-zinc-900 dark:hover:bg-zinc-800 dark:hover:text-zinc-100 cursor-pointer"
+                  aria-label="Close bug list"
+                >
+                  <X className="h-4 w-4" />
+                </button>
+              </div>
+
+              <div className="flex flex-wrap items-center gap-1.5">
+                {DIFFS.map((d) => (
                   <button
+                    key={d}
                     type="button"
-                    onClick={() => setBrowseOpen(false)}
-                    className="rounded-full bg-zinc-100 p-1.5 text-zinc-500 hover:bg-zinc-200 hover:text-zinc-950 dark:bg-zinc-900 dark:hover:bg-zinc-800 dark:hover:text-zinc-100 cursor-pointer"
-                    aria-label="Close bug list"
+                    onClick={() => updateState((p) => ({ ...p, debugDiffFilter: d }), false)}
+                    className={`rounded-full px-3 py-1 text-[11px] font-medium cursor-pointer ${
+                      state.debugDiffFilter === d
+                        ? 'bg-sky-500 text-zinc-950 font-semibold'
+                        : 'bg-zinc-100 text-zinc-600 hover:bg-zinc-200/80 dark:bg-zinc-900 dark:text-zinc-400 dark:hover:bg-zinc-800'
+                    }`}
                   >
-                    <X className="h-4 w-4" />
+                    {d === 'all' ? 'All Levels' : d}
                   </button>
-                </div>
+                ))}
               </div>
 
               <div className="flex flex-wrap items-center gap-1.5">
