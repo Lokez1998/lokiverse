@@ -10,6 +10,8 @@ import {
   clearPendingCloudSync
 } from '../src/utils/persistence.js';
 import { parseFrontmatter } from '../scripts/publish-articles.mjs';
+import { SLASH_COMMANDS } from '../src/data/slash-commands.js';
+import { ALL_LABS } from '../src/data/index.js';
 
 // 1. Daily streak calculation (calendar day boundary)
 const day1 = new Date('2026-12-20T10:00:00');
@@ -138,5 +140,12 @@ assert.equal(flushedReq?.opts?.keepalive, true);
 assert.equal(flushPendingCloudSync(), false, 'Second flush must be a no-op once flushed');
 clearPendingCloudSync();
 globalThis.fetch = origFetch;
+
+// 7. Interactive 32 Slash Commands integrity
+assert.equal(SLASH_COMMANDS.length, 32, 'Must expose exact 32 slash commands');
+const validLabIds = new Set(ALL_LABS.map((l) => l.id));
+SLASH_COMMANDS.filter((c) => c.action === 'lab').forEach((c) => {
+  assert.ok(validLabIds.has(c.labId), `Slash command ${c.cmd} targets unknown lab ${c.labId}`);
+});
 
 console.log('ALL LOKI VERSE UNIT TESTS PASSED!');

@@ -117,13 +117,13 @@ export function TopNav({
             type="button"
             onClick={onOpenPalette}
             className="flex items-center gap-2 rounded-full bg-zinc-100 px-3 py-1.5 text-xs text-zinc-500 transition-colors hover:bg-zinc-200/80 hover:text-zinc-950 dark:bg-zinc-900 dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-zinc-100 cursor-pointer"
-            title="Quick Search Labs, Bugs & Drills (Ctrl+K)"
+            title="Quick Search or 32 / Commands (Ctrl+K or /)"
             aria-label="Quick Search"
           >
             <Search className="h-3.5 w-3.5 shrink-0 text-sky-500" />
-            <span className="hidden sm:inline text-xs">Search…</span>
+            <span className="hidden sm:inline text-xs">Search / cmd…</span>
             <span className="hidden lg:inline rounded-full bg-white/80 px-1.5 py-0.5 font-mono text-[10px] text-zinc-500 dark:bg-zinc-950/80 dark:text-zinc-400">
-              Ctrl+K
+              Ctrl+K · /
             </span>
           </button>
 

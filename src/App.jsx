@@ -85,7 +85,7 @@ export default function App() {
   const [state, setState] = useState(() => loadStateWithDeepLink());
   const [toastMsg, setToastMsg] = useState('');
   const [modalState, setModalState] = useState({ open: false, mode: 'export' });
-  const [paletteOpen, setPaletteOpen] = useState(false);
+  const [paletteState, setPaletteState] = useState({ open: false, initialQuery: '' });
   const [folderLinked, setFolderLinked] = useState(false);
   const [cloudStatus, setCloudStatus] = useState('');
 
@@ -151,7 +151,15 @@ export default function App() {
     function onKeyDown(e) {
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
         e.preventDefault();
-        setPaletteOpen((v) => !v);
+        setPaletteState((v) => ({ open: !v.open, initialQuery: '' }));
+        return;
+      }
+      if (e.key === '/' && !e.ctrlKey && !e.metaKey && !e.altKey) {
+        const tag = (e.target?.tagName || '').toLowerCase();
+        const editable = e.target?.isContentEditable;
+        if (tag === 'input' || tag === 'textarea' || tag === 'select' || editable) return;
+        e.preventDefault();
+        setPaletteState({ open: true, initialQuery: '/' });
       }
     }
     window.addEventListener('keydown', onKeyDown);
@@ -345,7 +353,7 @@ export default function App() {
         }}
         onLoadJsonFile={handleLoadJsonFile}
         onOpenModal={(mode) => setModalState({ open: true, mode })}
-        onOpenPalette={() => setPaletteOpen(true)}
+        onOpenPalette={() => setPaletteState({ open: true, initialQuery: '' })}
         onConnectSyncCode={handleConnectSyncCode}
         onUnlinkCloud={handleUnlinkCloud}
         onResetAll={handleResetAll}
@@ -454,18 +462,53 @@ export default function App() {
           onApply={handleApplyTC4X}
         />
         <CommandPalette
-          open={paletteOpen}
+          open={paletteState.open}
+          initialQuery={paletteState.initialQuery}
           labs={ALL_LABS}
           bugs={DEBUG_SCENARIOS}
           drills={MICRO_DRILLS}
-          onClose={() => setPaletteOpen(false)}
+          onClose={() => setPaletteState({ open: false, initialQuery: '' })}
           onJumpLab={jumpToLab}
           onJumpBug={jumpToBug}
-          onJumpView={(v, sub) => updateState((p) => ({
+          onJumpView={(v, sub) => startTransition(() => updateState((p) => ({
             ...p,
             activeView: v,
             ...(sub && v === 'cheatsheet' ? { cheatSubTab: sub } : {})
-          }), false)}
+          }), false))}
+          onRunCommand={(cmd) => {
+            if (!cmd) return;
+            if (cmd.action === 'view') {
+              startTransition(() => updateState((p) => ({
+                ...p,
+                activeView: cmd.view,
+                ...(cmd.sub && cmd.view === 'cheatsheet' ? { cheatSubTab: cmd.sub } : {})
+              }), false));
+              showToast(`Ran ${cmd.cmd}`);
+            } else if (cmd.action === 'lab' && cmd.labId) {
+              jumpToLab(cmd.labId);
+              showToast(`${cmd.cmd} → ${cmd.labId}`);
+            } else if (cmd.action === 'nextLab' || cmd.action === 'prevLab') {
+              const curIdx = ALL_LABS.findIndex((l) => l.id === state.activeLabId);
+              const nextIdx = cmd.action === 'nextLab'
+                ? Math.min(ALL_LABS.length - 1, Math.max(0, curIdx) + 1)
+                : Math.max(0, Math.max(0, curIdx) - 1);
+              const target = ALL_LABS[nextIdx];
+              if (target) {
+                jumpToLab(target.id);
+                showToast(`${cmd.cmd} → ${target.id}`);
+              }
+            } else if (cmd.action === 'toggleFocus') {
+              updateState((p) => ({ ...p, focusMode: p.focusMode === false }));
+              showToast('Toggled Focus Mode');
+            } else if (cmd.action === 'toggleTheme') {
+              updateState((p) => ({ ...p, theme: p.theme === 'dark' ? 'light' : 'dark' }));
+            } else if (cmd.action === 'saveNow') {
+              setState((prev) => saveLocalState(prev, true));
+              showToast('Checkpoint saved!');
+            } else if (cmd.action === 'openExport') {
+              setModalState({ open: true, mode: 'export' });
+            }
+          }}
         />
       </Suspense>
 

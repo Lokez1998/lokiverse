@@ -164,11 +164,17 @@ async function run() {
 
     await evalJS(`Array.from(document.querySelectorAll('header button')).find(b => b.textContent.includes('Ctrl+K')).click()`);
     await new Promise((r) => setTimeout(r, 350));
-    const hasPalette = await evalJS(`!!document.querySelector('input[placeholder*="Jump to any Lab"]') && document.body.textContent.includes('51 Labs • 42 Bugs • 12 Drills')`);
+    const hasPalette = await evalJS(`!!document.querySelector('input[placeholder*="32 commands"]') && document.body.textContent.includes('32 /Cmds')`);
+    await evalJS(`Array.from(document.querySelectorAll('button')).find(b => b.textContent.trim() === '32')?.click()`);
+    await new Promise((r) => setTimeout(r, 200));
+    const hasSlash = await evalJS(`document.body.textContent.includes('/incident.list') && document.body.textContent.includes('/sys_security_acl.list')`);
+    await evalJS(`Array.from(document.querySelectorAll('button')).find(b => b.textContent.includes('/incident.list'))?.click()`);
+    await new Promise((r) => setTimeout(r, 250));
+    const jumpedViaSlash = await evalJS(`window.location.search === '?lab=MOD-02A'`);
     const hasFooter = await evalJS(`!!document.querySelector('footer a[href*="github.com/Lokez1998/lokiverse"]') && !!document.querySelector('footer a[href*="reddit.com/r/servicenow"]') && document.querySelector('footer')?.textContent.includes('2026 Loki Verse')`);
 
-    console.log('Tabs:', tabs, '| ConfigMini+URL:', hasConfigMiniAndUrl, '| Debug:', hasDebug, '| Sims:', hasSims, '| Drills:', hasDrills, '| Quiz:', hasQuiz, '| Palette:', hasPalette, '| Footer:', hasFooter, '| Errors:', errors.length);
-    if (errors.length > 0 || !hasConfigMiniAndUrl || !hasDebug || !hasSims || !hasDrills || !hasQuiz || !hasPalette || !hasFooter) {
+    console.log('Tabs:', tabs, '| ConfigMini+URL:', hasConfigMiniAndUrl, '| Debug:', hasDebug, '| Sims:', hasSims, '| Drills:', hasDrills, '| Quiz:', hasQuiz, '| Palette:', hasPalette, '| Slash:', hasSlash && jumpedViaSlash, '| Footer:', hasFooter, '| Errors:', errors.length);
+    if (errors.length > 0 || !hasConfigMiniAndUrl || !hasDebug || !hasSims || !hasDrills || !hasQuiz || !hasPalette || !hasSlash || !jumpedViaSlash || !hasFooter) {
       throw new Error('UI verification failed!');
     }
     ws.close();
