@@ -171,7 +171,7 @@ async function run() {
     await evalJS(`Array.from(document.querySelectorAll('button')).find(b => b.textContent.includes('/incident.list'))?.click()`);
     await new Promise((r) => setTimeout(r, 250));
     const jumpedViaSlash = await evalJS(`window.location.search === '?lab=MOD-02A'`);
-    const hasFooter = await evalJS(`!!document.querySelector('footer a[href*="github.com/Lokez1998/lokiverse"]') && !!document.querySelector('footer a[href*="reddit.com/r/servicenow"]') && document.querySelector('footer')?.textContent.includes('2026 Loki Verse')`);
+    const hasFooter = await evalJS(`!!document.querySelector('footer a[href*="github.com/Lokez1998/lokiverse"]') && !!document.querySelector('footer a[href*="reddit.com/r/servicenow"]') && document.querySelector('footer')?.textContent.includes('2026 Loki Verse') && document.querySelector('footer')?.textContent.includes('Cloudflare Pages')`);
 
     console.log('Tabs:', tabs, '| ConfigMini+URL:', hasConfigMiniAndUrl, '| Debug:', hasDebug, '| Sims:', hasSims, '| Drills:', hasDrills, '| Quiz:', hasQuiz, '| Palette:', hasPalette, '| Slash:', hasSlash && jumpedViaSlash, '| Footer:', hasFooter, '| Errors:', errors.length);
     if (errors.length > 0 || !hasConfigMiniAndUrl || !hasDebug || !hasSims || !hasDrills || !hasQuiz || !hasPalette || !hasSlash || !jumpedViaSlash || !hasFooter) {

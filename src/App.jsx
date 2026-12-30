@@ -1,4 +1,6 @@
 import React, { useState, useEffect, useCallback, lazy, Suspense, startTransition } from 'react';
+import { Cloud } from 'lucide-react';
+import pkg from '../package.json';
 import {
   ALL_LABS,
   COMPANY_STORY,
@@ -450,6 +452,21 @@ export default function App() {
               llms.txt
             </a>
           </div>
+        </div>
+        <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-zinc-200/50 pt-3 text-[11px] text-zinc-400 dark:border-zinc-800/50 dark:text-zinc-500">
+          <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+            <span className="inline-flex items-center gap-1.5 font-medium text-zinc-600 dark:text-zinc-400">
+              <Cloud className="h-3.5 w-3.5 text-amber-500" />
+              Cloudflare Pages
+            </span>
+            <span>•</span>
+            <span>Project: lokiverse (lokiverse.pages.dev)</span>
+            <span>•</span>
+            <span>Edge KV Sync (/api/sync) • $0 Free Plan • Offline PWA</span>
+          </div>
+          <span className="font-mono text-[10px] text-zinc-500 dark:text-zinc-400">
+            v{pkg.version} • {state.syncCode ? (cloudStatus === 'synced' ? 'KV Synced' : cloudStatus === 'syncing' ? 'KV Syncing…' : 'KV Linked') : 'Local Storage'}
+          </span>
         </div>
       </footer>
 
