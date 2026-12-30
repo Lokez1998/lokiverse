@@ -94,5 +94,29 @@ export const MICRO_DRILLS = [
     prompt: 'Spot why a P1 Flow fails on contractors without a Manager.',
     bestCode: "// Trigger: Incident Created (Priority=1, Active=true)\n// Look Up User -> If Manager is EMPTY -> Assign Service Desk Fallback\n// Error Handler: Log Incident Number + Status Code ONLY (no API keys!)",
     trap: 'Flows run asynchronously via scheduler queue; never rely on Flow Designer for synchronous same-save database checks.'
+  },
+  {
+    id: 'DRILL-13',
+    source: 'SN-to-SN REST Scenarios (Pgs 1-4)',
+    title: 'Idempotent POST Replay via (u_source_instance, u_source_sys_id) + Correlation ID',
+    prompt: 'Make an inbound Scripted REST `POST /incidents` endpoint safe when network timeouts force Source Instance A to retry.',
+    bestCode: "gr.addQuery('u_source_instance', data.source_instance);\ngr.addQuery('u_source_sys_id', data.source_sys_id);\ngr.query();\nif (gr.next()) { response.setStatus(200); return { sys_id: gr.getUniqueValue(), number: gr.getValue('number') }; }",
+    trap: '`sys_id` is local to each instance! Without checking `(u_source_instance, u_source_sys_id)`, timed-out retries create duplicate incidents.'
+  },
+  {
+    id: 'DRILL-14',
+    source: 'SN-to-SN Integration Notes (Pgs 1-4)',
+    title: 'PATCH vs PUT, Controlled Cancel & Retry Classification',
+    prompt: 'Only Priority + Work Notes changed on Instance A. Pick the right HTTP method and retry rule for `400`/`401` vs `429`/`5xx`.',
+    bestCode: "// Partial update -> PATCH (avoids wiping omitted fields via PUT)\n// Audited ITSM ticket -> POST/PATCH cancel action (not DELETE)\n// 429/5xx -> bounded exponential backoff + jitter; 400/401/403 -> STOP & alert!",
+    trap: 'Blindly retrying `400 Bad Request` or `401 Unauthorized` wastes quota forever; `PUT` with omitted fields risks clearing target data.'
+  },
+  {
+    id: 'DRILL-15',
+    source: 'Flow Designer Scenarios (Pgs 1-3)',
+    title: 'Re-Read Record After Wait + Two-Instance Echo-Loop Origin Guard',
+    prompt: 'Auto-close Resolved Incidents after 7 days AND sync updates between two instances without self-retrigger loops.',
+    bestCode: "// After Wait for Duration -> Look Up Incident AGAIN -> verify State STILL == Resolved & !major_incident\n// Sync Flow Guard: skip if sys_updated_by == integration_user + check remote sys_id!",
+    trap: 'Stale Trigger pills after a 7-day Wait would wrongly close a ticket the caller reopened; missing origin markers trigger infinite A <-> B REST loops.'
   }
 ];

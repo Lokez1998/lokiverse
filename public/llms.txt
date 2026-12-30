@@ -13,10 +13,10 @@ Loki Verse is an interactive, ADHD-friendly ServiceNow learning and hands-on tra
 
 ## Core Interactive Features
 - **51 Hands-On Labs (`Labs`)**: Covers Platform Setup, Branding, Lists & Filters, Users/Groups/Roles, Tables & Dictionary Overrides, Update Sets, Import Sets & Transform Maps, Incident/Problem/Change Lifecycles, SLA/OLA/UC, Service Catalog, Record Producers, Order Guides, UI Policies, Data Policies, Reference Qualifiers, Dependent Fields, ACLs, Scoped Apps, Reports & Dashboards, Flow Designer, JavaScript Basics, Client Scripts (`onLoad`, `onChange`, `onSubmit`, `onCellEdit`, `g_user`), Server Scripts (`GlideRecord`, `GlideAggregate`, `GlideDateTime`, `gs`), Background & Fix Scripts, Business Rules (`Before`, `After`, `Display + g_scratchpad`, `Async`), `GlideAjax` + Script Includes, Scheduled Jobs, Email Notifications, UI Actions, and Year 5+ Performance/Security Ops.
-- **42 Production Debug Scenarios (`Debug`)**: Realistic broken tickets (`current.update()` infinite loops, synchronous `GlideRecord` in Client Scripts, missing `isLoading` guards, ACL `table.none` vs `table.*` traps, `g_scratchpad` mismatches) with progressive clues and Before/After traces.
+- **44 Production Debug Scenarios (`Debug`)**: Realistic broken tickets (`current.update()` infinite loops, synchronous `GlideRecord` in Client Scripts, missing `isLoading` guards, ACL `table.none` vs `table.*` traps, SN-to-SN idempotency/echo loops, Flow post-Wait re-reads) with progressive clues and Before/After traces.
 - **ACL & Save-Order Simulators (`Cheat & Quiz`)**: Visual `table.none` vs `table.*` vs `table.field` ACL evaluator and ServiceNow 10-step save/execution order simulator.
 - **AST JavaScript Diagnostics (`acorn`)**: Catches real JS syntax typos and ServiceNow anti-patterns directly in the browser.
-- **12 Rapid Micro-Drills & 26-Question CSA/CAD Confidence Quiz**.
+- **15 Rapid Micro-Drills & 26-Question CSA/CAD Confidence Quiz**.
 - **Day 0 -> Year 5+ Company Build Story & End-to-End Capstone**.
 - **Dual Curriculum Roadmap**: Maps Classes D1-D56 alongside LLM Modules M1-M27.
 

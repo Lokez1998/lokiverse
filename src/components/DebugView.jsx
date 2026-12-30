@@ -7,12 +7,12 @@ import { RuntimePreviewBox } from './RuntimePreviewBox.jsx';
 import { runDiagnosticWithAst, applyDailyStreak } from '../utils/persistence.js';
 
 const RANGES = [
-  { id: 'all', label: 'All (1-42)' },
+  { id: 'all', label: 'All (1-44)' },
   { id: 'client', label: 'Client (1-6)' },
   { id: 'server', label: 'Server & BR (7-20)' },
   { id: 'security', label: 'ACL/Admin (21-26)' },
   { id: 'enterprise', label: 'Enterprise (27-32)' },
-  { id: 'senior', label: '5Y & Flow (33-42)' }
+  { id: 'senior', label: '5Y & Flow (33-44)' }
 ];
 
 const DIFFS = ['all', 'Beginner', 'Intermediate', 'Exam-Trap'];
@@ -107,7 +107,7 @@ export function DebugView({ bugs, state, updateState, onToast }) {
                     type="text"
                     value={bugSearch}
                     onChange={(e) => setBugSearch(e.target.value)}
-                    placeholder="Search 42 bugs (GlideAjax, ACL, Loop)..."
+                    placeholder="Search 44 bugs (GlideAjax, ACL, Loop)..."
                     className="w-full rounded-full border border-zinc-200 bg-zinc-50 py-1.5 pl-9 pr-8 text-xs text-zinc-900 placeholder:text-zinc-400 focus:border-rose-400 focus:outline-none dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-100"
                   />
                   {bugSearch && (

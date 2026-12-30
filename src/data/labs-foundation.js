@@ -1143,23 +1143,23 @@ export const LABS_FOUNDATION = [
     },
     teachBackPrompt: 'List the 6 common Data-Pill mistakes from the Flow Designer guide and walk through the Trigger-Forward Troubleshooting Checklist.',
     teachBackKeyPoints: [
-      'Pill mistakes: wrong step pill, display string instead of Reference/Record, treating list as single record, assuming lookup always matches, using pill before step runs, over-sharing PII',
+      'Trigger -> Guard -> Actions -> Error Handler: filter early, type-match pills, re-read records after Wait steps, fail closed on approval timeouts, guard echo loops',
       'Troubleshoot trigger-forward: trigger match -> active/scope -> queue delay -> waiting state -> first failed action -> pill types/counts -> Run As permissions -> credential/spoke -> BR/Flow collision -> retrigger loop'
     ],
     interview: {
-      primaryQ: 'What 6 cases should your Test Matrix cover before publishing a critical Flow Designer flow to Production?',
-      primaryAnswer: '1) Happy path (Critical Incident with Assignment Group -> executes once), 2) Missing field/empty lookup exception fallback (e.g., blank Assignment Group / null Manager), 3) Negative non-matching record (no side effects), 4) Repeated update idempotency (no duplicate tasks/emails), 5) Notification or external integration failure (Error Handler catches cleanly without faking success), 6) Multi-record vs zero-record lookup handling.',
-      curveballQ: 'A published Flow suddenly stopped updating records for self-service users even though it works when you click "Test" as Admin. Why?',
-      curveballAnswer: 'Check the Flow **Run As** execution identity (`User who initiates session` vs `System User`)! Clicking Test as Admin has full ACL rights, whereas in Prod `Run As = User who initiates` fails ACL/table write checks for standard callers. Never over-grant admin; adjust least-privilege ACLs or intentionally scope `Run As = System User` after security review.',
-      chips: ['Typed Data Pills', 'Empty-lookup fallback', 'Filter BEFORE For Each', 'Error Handler (no secrets)', '6-Case Test Matrix'],
-      keywords: ['data pill', 'empty', 'for each', 'error handler', 'run as', 'idempotent']
+      primaryQ: 'What 6+ cases should your Test Matrix cover (including Real-World Wait & Approval flows) before publishing to Production?',
+      primaryAnswer: '1) Happy path (executes once without overwriting manually selected `assignment_group`), 2) Empty/inactive Manager lookup fallback + approval timeout/rejection (**fail closed**, never fulfill on unknown state), 3) Post-Wait **re-read check** (after `Wait for Duration`, re-fetch Incident so a reopened ticket is NOT auto-closed), 4) Negative non-matching & major-incident/legal-hold exclusions, 5) Repeated update idempotency + two-instance echo-loop origin guard, 6) Outbound `4xx`/`5xx` Error Handler + bulk pagination/volume limits.',
+      curveballQ: 'A published Flow suddenly stopped updating records for self-service users even though it works when you click "Test" as Admin — AND why must an Auto-Close Flow ALWAYS re-read the Incident after `Wait for Duration`?',
+      curveballAnswer: 'First, check **Run As** (`User who initiates` vs `System User`): Admin tests pass ACLs while self-service callers fail table writes. Second, record data stale snapshots from Trigger do NOT refresh automatically after a 7-day Wait — if a caller reopened the ticket during Wait, updating from stale Trigger pills blindly closes an active incident! Always insert a fresh `Look Up Record` after `Wait` before closing.',
+      chips: ['Re-Read After Wait', 'Fail-Closed Approval Fallback', 'Typed Data Pills', 'Echo-Loop Origin Guard', 'Error Handler (no secrets)'],
+      keywords: ['data pill', 'empty', 're-read', 'wait', 'error handler', 'run as', 'idempotent']
     },
     pdiSteps: [
-      'Build a Draft Flow on `incident` triggered Created (`Priority = 1`, `Active = true`).',
-      'Add `Look Up Record` on `sys_user` -> explicitly add `If Manager is empty` exception branch before sending approval/notification.',
-      'Add an idempotency check (e.g., check/set escalation flag or work note marker) so repeated ticket edits do not create duplicate follow-up tasks.',
-      'Enable the Flow Error Handler section and log safe diagnostic context (`Trigger -> Incident -> Number` + `Error Status -> Message`, zero passwords/tokens).',
-      'Click "Test" on 3 sample Incidents (happy path, missing manager, P3 negative), inspect Flow Context states (`Complete`, `Waiting`, `Error`), then review Trigger -> Permissions -> Collision checklist.'
+      'Build a Draft Flow (`Trigger -> Guard -> Prepare -> Call -> Success -> Failure`): e.g. Incident `State changes to Resolved` -> `Wait for Duration` -> **re-read Incident** (`Look Up Record`) -> only close if STILL Resolved and not Major Incident.',
+      'Add `Look Up Record` on `sys_user` -> explicitly add an empty/inactive Manager fallback before `Ask for Approval` (never fulfill on timeout or missing risk data).',
+      'For P1 auto-assignment, guard so manually populated `assignment_group` is preserved; for two-instance REST sync flows, exclude updates from the integration origin account.',
+      'Enable the Flow Error Handler logging safe context (`Incident Number` + `HTTP Status`, never tokens/passwords) and classify `4xx` vs retryable `429`/`5xx`.',
+      'Run the Test Matrix in Draft (happy path, inactive manager, reopened during Wait, negative case, non-admin Run As, bulk limits) before Publishing.'
     ]
   }
 ];

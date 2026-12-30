@@ -1499,5 +1499,89 @@ export const DEBUG_SCENARIOS = [
       { pattern: /retriggerGuard\s*:\s*true/, msg: 'Enable retriggerGuard: true / idempotency check.' }
     ],
     antiPatterns: [{ pattern: /Bearer|sk-secret/i, msg: 'Security Risk: Never expose tokens or secrets in Flow Error Handler logs!' }]
+  },
+  {
+    id: 'DBG-43',
+    num: 43,
+    moduleRef: 'M23A • SN-to-SN REST Idempotency',
+    difficulty: 'Exam-Trap',
+    title: 'Inbound Scripted REST Creates Duplicate Incidents on Retry & Retries 400 Bad Request Forever',
+    ticket: 'INT0050340 — Network timeout triggers Source A retry; Scripted REST `POST /incidents` creates 3 duplicate tickets, while `400` payload errors flood the retry queue!',
+    symptom: 'Missing `(u_source_instance, u_source_sys_id)` deduplication lookup + missing `X-Correlation-ID` + blindly retrying non-transient `400`/`401` errors.',
+    brokenCode: [
+      '(function process(request, response) {',
+      '  var data = request.body.data;',
+      '  var gr = new GlideRecord("incident");',
+      '  gr.initialize();',
+      '  gr.setValue("short_description", data.short_description);',
+      '  response.setStatus(201);',
+      '  return { sys_id: gr.insert(), retryOn400: true };',
+      '})(request, response);'
+    ].join('\n'),
+    fixedCode: [
+      '(function process(request, response) {',
+      '  var data = request.body.data;',
+      '  var gr = new GlideRecord("incident");',
+      '  gr.addQuery("u_source_instance", data.source_instance);',
+      '  gr.addQuery("u_source_sys_id", data.source_sys_id);',
+      '  gr.query();',
+      '  if (gr.next()) { response.setStatus(200); return { sys_id: gr.getUniqueValue(), retryOn400: false }; }',
+      '  gr.initialize();',
+      '  gr.setValue("u_source_instance", data.source_instance);',
+      '  gr.setValue("u_source_sys_id", data.source_sys_id);',
+      '  gr.setValue("short_description", data.short_description);',
+      '  response.setStatus(201);',
+      '  return { sys_id: gr.insert(), retryOn400: false };',
+      '})(request, response);'
+    ].join('\n'),
+    clues: [
+      'A `sys_id` is local to each instance — query `u_source_instance` AND `u_source_sys_id` before calling `gr.initialize()`!',
+      'When `gr.next()` matches an already-seen source key, return HTTP `200` with existing `sys_id` (idempotent replay) instead of inserting a duplicate.',
+      'Only retry transient errors (`429`, `5xx`, timeouts) — NEVER retry `400` or `401` unchanged (`retryOn400: false`).'
+    ],
+    beforeTrace: 'Source retry hits Scripted REST -> unconditionally inserts duplicate Incident #2 & #3 -> 400 payload retries infinitely!',
+    afterTrace: 'Unique `(u_source_instance, u_source_sys_id)` returns 200 idempotent hit; `400` fails fast cleanly.',
+    checks: [
+      { pattern: /u_source_instance/, msg: 'Query/save u_source_instance for cross-instance identity.' },
+      { pattern: /u_source_sys_id/, msg: 'Query/save u_source_sys_id before creating a new record.' },
+      { pattern: /retryOn400\s*:\s*false/, msg: 'Never retry 400 Bad Request unchanged (set retryOn400: false).' }
+    ],
+    antiPatterns: [{ pattern: /retryOn400\s*:\s*true/, msg: 'Retry trap: Do not retry 400/401/403 client errors blindly!' }]
+  },
+  {
+    id: 'DBG-44',
+    num: 44,
+    moduleRef: 'M17B • Flow Wait-Then-Re-Read & Sync Loop',
+    difficulty: 'Intermediate',
+    title: 'Auto-Close Flow Closes Reopened Incident Using Stale Trigger State + Echo Loops Between Instances',
+    ticket: 'FLOW0050355 — Resolved incident gets reopened by caller on Day 4, yet Flow closes it on Day 7 anyway AND two-instance REST sync bounces updates forever!',
+    symptom: 'Skipped post-Wait `Look Up Record` re-read (used stale Trigger pill `state === 6`) and omitted the integration-origin guard (`skipOriginUpdates`) on bidirectional sync.',
+    brokenCode: [
+      'var autoCloseAndSyncFlow = {',
+      '  reReadAfterWait: false,',
+      '  excludeMajorIncident: false,',
+      '  skipOriginUpdates: false',
+      '};'
+    ].join('\n'),
+    fixedCode: [
+      'var autoCloseAndSyncFlow = {',
+      '  reReadAfterWait: true,',
+      '  excludeMajorIncident: true,',
+      '  skipOriginUpdates: true',
+      '};'
+    ].join('\n'),
+    clues: [
+      'Trigger pills reflect the record AT TRIGGER TIME — after a `Wait for Duration`, always set `reReadAfterWait: true` (`Look Up Record`) to confirm the ticket was NOT reopened!',
+      'Exclude major incidents & legal holds from auto-closure (`excludeMajorIncident: true`).',
+      'Tag outbound integration updates and guard `skipOriginUpdates: true` so Instance B updating A never bounces back to B.'
+    ],
+    beforeTrace: 'Day 4 reopen ignored by stale Day 0 Trigger snapshot -> auto-closed on Day 7 + infinite A <-> B update ping-pong!',
+    afterTrace: 'Fresh post-Wait lookup cancels close if reopened; major incidents excluded; origin marker blocks echo loops.',
+    checks: [
+      { pattern: /reReadAfterWait\s*:\s*true/, msg: 'Enable reReadAfterWait: true (re-fetch Incident after Wait for Duration).' },
+      { pattern: /excludeMajorIncident\s*:\s*true/, msg: 'Exclude major incidents / legal holds (excludeMajorIncident: true).' },
+      { pattern: /skipOriginUpdates\s*:\s*true/, msg: 'Enable skipOriginUpdates: true to stop bidirectional echo loops.' }
+    ],
+    antiPatterns: [{ pattern: /reReadAfterWait\s*:\s*false/, msg: 'Stale-state bug: Never close a ticket after a Wait window without re-reading it!' }]
   }
 ];

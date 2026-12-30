@@ -221,7 +221,7 @@ export function CommandPalette({
 
         <div className="flex items-center justify-between border-t border-zinc-200 bg-zinc-50 px-4 py-2 text-[11px] text-zinc-500 dark:border-zinc-800 dark:bg-zinc-950 dark:text-zinc-400">
           <span>↑↓ Navigate • Enter to Run • Type / for commands</span>
-          <span>51 Labs • 42 Bugs • 12 Drills • {SLASH_COMMANDS.length} /Cmds</span>
+          <span>{labs.length} Labs • {bugs.length} Bugs • {(drills || []).length} Drills • {SLASH_COMMANDS.length} /Cmds</span>
         </div>
       </div>
     </div>

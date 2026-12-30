@@ -8,12 +8,12 @@ export const LABS_ENTERPRISE = [
     upcoming: true,
     title: 'Outbound RESTMessageV2 (Sync vs Async) & Inbound Scripted REST APIs',
     type: 'code',
-    rule8020: 'Outbound integrations use `sn_ws.RESTMessageV2` inside **Async Business Rules** (`executeAsync()` / `execute()` inside Async context) so user saves never block. Inbound integrations expose **Scripted REST APIs** with strict Auth + 2xx/4xx status codes.',
+    rule8020: 'Outbound integrations use `sn_ws.RESTMessageV2` inside **Async Business Rules** (with `X-Correlation-ID`, OAuth 2.0 / Credential Aliases, and `(u_source_instance, u_source_sys_id)` external keys) so retries stay idempotent. Inbound integrations use **Scripted REST APIs** (`201` created, `200` idempotent replay, `400/401/403` never retried unchanged).',
     analogy: 'RESTMessageV2 is the Kitchen calling an external delivery supplier (Slack/Jira) via phone; Async Business Rule ensures the dining guest does not wait at the counter while you are on hold.',
     smartWay: {
-      simplest: 'Use IntegrationHub Spokes (Flow Designer) before writing raw `RESTMessageV2` scripts whenever an official spoke exists.',
-      smartest: 'When custom REST is required, configure an Outbound REST Message record (`sys_rest_message`) with Connection & Credential Aliases (never hardcode tokens!), and call it from an Async Business Rule.',
-      avoid: 'NEVER execute outbound HTTP REST calls synchronously inside a Before Business Rule or Client Script — a 10-second timeout freezes every user saving a ticket!'
+      simplest: 'Use IntegrationHub Spokes (Flow Designer) before writing raw `RESTMessageV2` scripts; pick the right HTTP verb (`GET` check, `POST` idempotent create, `PATCH` partial field update vs full `PUT`, `POST`/`PATCH` cancel instead of `DELETE` on ITSM tables).',
+      smartest: 'Never assume identical `sys_id` across instances! Pair `(u_source_instance, u_source_sys_id)` as a unique external key, pass `X-Correlation-ID`, and use bounded backoff + `Retry-After` ONLY on `429`/`5xx`/timeouts (never blindly retry `400`/`401`/`403`).',
+      avoid: 'NEVER execute outbound REST inside a Before Business Rule or Client Script, NEVER omit `(u_source_instance, u_source_sys_id)` checks on `POST` retries, and NEVER sync bi-directionally without an origin marker to stop infinite A -> B -> A echo loops!'
     },
     quickCheck: {
       question: 'Where should an automated outbound `sn_ws.RESTMessageV2` call triggered by Incident creation live?',
@@ -77,22 +77,26 @@ export const LABS_ENTERPRISE = [
         { pattern: /Authorization\s*[:=]\s*['"]Bearer\s+[A-Za-z0-9]/, msg: 'Security trap: Never hardcode API tokens or Bearer secrets in scripts! Use Connection & Credential Aliases.' }
       ]
     },
-    teachBackPrompt: 'When should a REST call route through a MID Server vs direct from the ServiceNow cloud instance?',
-    teachBackKeyPoints: ['Direct when target API is publicly reachable over HTTPS', 'Via MID Server (`r.setMIDServer("...")`) when target sits behind a private corporate firewall/on-prem network'],
+    teachBackPrompt: 'Explain cross-instance sys_id mapping, PUT vs PATCH vs DELETE, HTTP 400/401/429/5xx retry handling, and echo-loop prevention in ServiceNow-to-ServiceNow sync.',
+    teachBackKeyPoints: [
+      'sys_id is local per instance -> store (u_source_instance, u_source_sys_id) so retried POST returns 200 existing record instead of duplicate 201',
+      'PUT = full replacement (omitted fields risk clearing data); PATCH = selected fields only; prefer controlled cancel/retire over DELETE on audited ITSM records',
+      'Retry 429/5xx with bounded exponential backoff + jitter; NEVER retry 400/401/403 unchanged; tag integration-originated updates + X-Correlation-ID to block A<->B loops'
+    ],
     interview: {
-      primaryQ: 'Compare Table API vs Import Set API vs Scripted REST API for inbound ServiceNow integrations.',
-      primaryAnswer: 'Table API writes directly to a table (fast, zero transform safety). Import Set API writes to a staging table so Transform Maps validate/coalesce safely (best practice for data loads). Scripted REST API provides custom endpoints for complex multi-table orchestration or strict validation.',
-      curveballQ: 'Why use `setStringParameterNoEscape()` vs `setStringParameter()` in RESTMessageV2 when passing JSON strings?',
-      curveballAnswer: '`setStringParameter()` XML/HTML-escapes characters like quotes and ampersands, corrupting JSON payloads! `setStringParameterNoEscape()` preserves raw strings cleanly (always sanitize/JSON.stringify properly).',
-      chips: ['IntegrationHub first', 'Credential Aliases', 'Import Set API > Table API', 'Async BR execution'],
-      keywords: ['RESTMessageV2', 'Async', 'Import Set API', 'Credential Alias']
+      primaryQ: 'Compare Table API vs Import Set API vs Scripted REST API for inbound ServiceNow integrations, and how do you make ServiceNow-to-ServiceNow sync idempotent?',
+      primaryAnswer: 'Table API writes directly (fast, zero transform safety). Import Set API stages rows so Transform Maps coalesce safely for bulk/scheduled loads. Scripted REST API enforces narrow contracts, field allow-lists, and multi-table rules. Because timeouts can occur AFTER the target commits, a `sys_id` is local to each instance — store a unique key `(u_source_instance, u_source_sys_id)` on the target so retried `POST` calls return `200` with the existing `{sys_id, number}` instead of duplicates.',
+      curveballQ: 'When integrating two ServiceNow instances, why prefer `PATCH` over `PUT`, avoid `DELETE` on Incidents, and never blindly retry HTTP `400`/`401` errors?',
+      curveballAnswer: '`PUT` replaces the full representation (omitted fields risk wiping data), whereas `PATCH` updates selected fields (`priority`, `work_notes`). Avoid `DELETE` on audited ITSM tables in favor of a controlled `POST`/`PATCH` cancel action. Classify errors cleanly: retry `429` (honor `Retry-After`) and `5xx`/timeouts with exponential backoff + jitter, while `400`/`401`/`403` fail fast because retrying unchanged fails forever. Also use `setStringParameterNoEscape()` for raw JSON so XML escaping does not corrupt quotes!',
+      chips: ['(u_source_instance, u_source_sys_id)', 'PATCH vs PUT', '429/5xx retry vs 400/401 stop', 'X-Correlation-ID', 'Echo-loop origin guard'],
+      keywords: ['RESTMessageV2', 'Async', 'Scripted REST API', 'idempotent', 'u_source_sys_id', 'PATCH', 'X-Correlation-ID']
     },
     pdiSteps: [
-      'Navigate to System Web Services > Outbound > REST Message > New.',
-      'Configure an HTTP Method (`post`) targeting a safe test endpoint (or webhook test URL) using Variables `${number}`.',
-      'Test clicking "Test" on the HTTP Method record and inspect HTTP Status 200.',
-      'Use "Preview Script Usage" link to generate boilerplate `RESTMessageV2` code.',
-      'Explore System Web Services > Scripted REST APIs to inspect request/response objects.'
+      'Navigate to System Web Services > Outbound > REST Message > New ("Incident Hub") using OAuth 2.0 / Connection & Credential Alias (zero hardcoded tokens).',
+      'Inspect a Scripted REST API (`GET` by external key -> `200`/`404`, idempotent `POST` -> `201` create or `200` replay on `(u_source_instance, u_source_sys_id)`).',
+      'Compare `PATCH` (partial `priority`/`work_notes` update) vs `PUT` (full resource) and design a controlled cancel endpoint instead of destructive `DELETE`.',
+      'Add `X-Correlation-ID` (`gs.generateGUID()`), verify status routing (`400`/`401` fail fast vs `429`/`5xx` retry queue), and test duplicate `POST` replay.',
+      'For bi-directional sync, mark outbound updates with an integration origin flag and exclude integration-user edits in triggers to prevent infinite A <-> B loops.'
     ]
   },
   {
